@@ -4,59 +4,71 @@
     ViewData["Title"] = "Log In";
 }
 
-<div class="container my-5" style="max-width: 480px;">
-    @* Came from Murach's ASP.NET Core MVC, Chapter 3 Page 97 on working with images. *@
-    <img src="~/images/hero.jpg" alt="Food at an Honest Plates restaurant" class="page-banner" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Account.css" asp-append-version="true" />
+}
 
-    <h1 class="mb-3">Log In</h1>
+<div class="auth-page">
+    <div class="auth-card auth-card-sm">
+        @* Came from Murach's ASP.NET Core MVC, Chapter 3 Page 97 on working with images. *@
+        <img src="~/images/hero.jpg" alt="Food at an Honest Plates restaurant" class="auth-banner" />
 
-    @* Messages from Register, Verify, or Forget Me.
-       Came from Murach's ASP.NET Core MVC, Chapter 8 Page 307 on TempData. *@
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-success">@TempData["Message"]</div>
-    }
+        <div class="auth-body">
+            <p class="auth-eyebrow">Welcome back</p>
+            <h1 class="auth-title h3">Log in</h1>
+            <p class="auth-sub">Log in to write reviews, save searches, and manage your restaurant.</p>
 
-    @* Came from Murach's ASP.NET Core MVC, Chapter 2 Page 75 on forms with validation messages. *@
-    <form asp-action="Login" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-        @* Unverified account: a link straight to the Verify page *@
-        @if (ViewBag.VerifyUsername != null)
-        {
-            <p><a asp-action="Verify" asp-route-username="@ViewBag.VerifyUsername">Enter your verification code</a></p>
-        }
-
-        <div class="mb-3">
-            <label asp-for="Username" class="form-label">Username</label>
-            <input asp-for="Username" class="form-control" />
-            <span asp-validation-for="Username" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label">Password</label>
-            <input asp-for="Password" type="password" class="form-control" />
-            <span asp-validation-for="Password" class="text-danger"></span>
-        </div>
-
-        <div class="form-check mb-4">
-            <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label">Remember my username on this computer</label>
-        </div>
-
-        <div class="d-flex align-items-center gap-3">
-            <button type="submit" class="btn-hp">Log In</button>
-            @if (Context.Request.Cookies["HP_Username"] != null)
+            @* Messages from Register, Verify, or Forget Me.
+               Came from Murach's ASP.NET Core MVC, Chapter 8 Page 307 on TempData. *@
+            @if (TempData["Message"] != null)
             {
-                <button type="submit" asp-action="ForgetMe" class="btn btn-link btn-sm p-0">Forget my username</button>
+                <div class="alert alert-success">@TempData["Message"]</div>
             }
-        </div>
-    </form>
 
-    <p class="mt-4">New here? <a asp-action="Register">Create an account</a></p>
-    <p>
-        <a asp-action="Forgot" asp-route-mode="username">Forgot username?</a>
-        &middot;
-        <a asp-action="Forgot" asp-route-mode="password">Forgot password?</a>
-    </p>
+            @* Came from Murach's ASP.NET Core MVC, Chapter 2 Page 75 on forms with validation messages. *@
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                @* Unverified account: a link straight to the Verify page *@
+                @if (ViewBag.VerifyUsername != null)
+                {
+                    <p><a asp-action="Verify" asp-route-username="@ViewBag.VerifyUsername">Enter your verification code</a></p>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">Username</label>
+                    <input asp-for="Username" class="form-control" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <input asp-for="Password" type="password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Remember my username on this computer</label>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <button type="submit" class="btn-hp">Log In</button>
+                    @if (Context.Request.Cookies["HP_Username"] != null)
+                    {
+                        <button type="submit" asp-action="ForgetMe" class="btn-hp btn-hp-outline">Forget my username</button>
+                    }
+                </div>
+            </form>
+
+            <div class="auth-links">
+                <p class="mb-1">New here? <a asp-action="Register">Create an account</a></p>
+                <p class="mb-0">
+                    <a asp-action="Forgot" asp-route-mode="username">Forgot username?</a>
+                    &middot;
+                    <a asp-action="Forgot" asp-route-mode="password">Forgot password?</a>
+                </p>
+            </div>
+        </div>
+    </div>
 </div>

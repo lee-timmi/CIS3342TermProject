@@ -4,38 +4,45 @@
     ViewData["Title"] = "Verify Your Account";
 }
 
-<div class="container my-5" style="max-width: 480px;">
+@section Styles {
+    <link rel="stylesheet" href="~/css/Account.css" asp-append-version="true" />
+}
 
-    @* Came from Murach's ASP.NET Core MVC, Chapter 3 Page 97 on working with images. *@
-    <img src="~/images/hero.jpg" alt="Food at an Honest Plates restaurant" class="page-banner" />
+<div class="auth-page">
+    <div class="auth-card auth-card-sm">
+        @* Came from Murach's ASP.NET Core MVC, Chapter 3 Page 97 on working with images. *@
+        <img src="~/images/hero.jpg" alt="Food at an Honest Plates restaurant" class="auth-banner" />
 
-    <h1 class="mb-3">Verify Your Account</h1>
+        <div class="auth-body">
+            <p class="auth-eyebrow">One last step</p>
+            <h1 class="auth-title h3">Verify your account</h1>
+            <p class="auth-sub">Enter the 6-digit code we emailed you, or click the link in that email.</p>
 
-    @* The message from Register ("We emailed a 6-digit code...").
-       Came from Murach's ASP.NET Core MVC, Chapter 8 Page 307 on TempData. *@
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-info">@TempData["Message"]</div>
-    }
+            @* The message from Register ("We emailed a 6-digit code...").
+               Came from Murach's ASP.NET Core MVC, Chapter 8 Page 307 on TempData. *@
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-info">@TempData["Message"]</div>
+            }
 
-    <p>Enter the 6-digit code we emailed you, or click the link in that email.</p>
+            @* Came from Murach's ASP.NET Core MVC, Chapter 2 Page 75 on forms with validation messages. *@
+            <form asp-action="Verify" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-    @* Came from Murach's ASP.NET Core MVC, Chapter 2 Page 75 on forms with validation messages. *@
-    <form asp-action="Verify" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">Username</label>
+                    <input asp-for="Username" class="form-control" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
 
-        <div class="mb-3">
-            <label asp-for="Username" class="form-label">Username</label>
-            <input asp-for="Username" class="form-control" />
-            <span asp-validation-for="Username" class="text-danger"></span>
+                <div class="mb-3">
+                    <label asp-for="Code" class="form-label">Verification code</label>
+                    <input asp-for="Code" class="form-control auth-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="482913" />
+                    <span asp-validation-for="Code" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn-hp">Verify</button>
+            </form>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Code" class="form-label">Verification code</label>
-            <input asp-for="Code" class="form-control" inputmode="numeric" placeholder="e.g. 482913" />
-            <span asp-validation-for="Code" class="text-danger"></span>
-        </div>
-
-        <button type="submit" class="btn-hp">Verify</button>
-    </form>
+    </div>
 </div>

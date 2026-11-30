@@ -107,7 +107,8 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 | Restaurant logos for restaurants 16–31 (uploaded through the photo manager) | M. Finish and Submit | Thimmy (Tri's item) | ✅ Mon 11/30 |
 | Photo manager: choose Logo / Profile / Gallery separately for each photo when several are uploaded at once | G. Representative Tools | Thimmy (Tri's item) | ✅ Mon 11/30 |
 | Course homepage: Term Project card (links to the published TermProject) | M. Finish and Submit | Thimmy | ✅ Mon 11/30 |
-| Location search box with suggestions (replaces the location dropdown; type a city, state, or "City, ST") | C. Home and Search | Thimmy | ✅ Mon 11/30 |
+| State + City dropdowns on the search (replace the single location dropdown; the City list follows the picked State) | C. Home and Search | Thimmy | ✅ Mon 11/30 |
+| Account pages restyled (Log In, Create Account, Verify, Forgot username/password): card layout in the site's colors | A. Setup | Thimmy | ✅ Mon 11/30 |
 
 ---
 
