@@ -27,50 +27,49 @@ public class HomeController : Controller
         return View();
     }
 
-    public IActionResult Search(List<string> cuisines, string location)
+    public IActionResult Search(List<string> cuisines, string location, string state, string city)
     {
-        if (cuisines == null) cuisines = new List<string>();
-        if (location == null) location = "";
-
-        // The suggestions list needs the locations, and so does the conversion below
-        LoadSearchLists();
-        DataTable locations = ViewBag.Locations;
-
-        // The box sends text ("Philadelphia, PA", "PA" or "Philadelphia"); saved searches still send "Philadelphia|PA".
-        // Typed text is turned into the "City|State" or "|State" form the search uses.
-        string typed = location.Trim();
-        if (typed != "" && !typed.Contains("|"))
+        if (cuisines == null)
         {
-            location = ToLocationKey(typed, locations);
-            if (location == "")
+            cuisines = new List<string>();
+        }
+
+        if (location == null)
+        {
+            location = "";
+        }
+
+        if (location == "")
+        {
+            if (city != null && city != "")
             {
-                ViewBag.SelectedCuisines = cuisines;
-                ViewBag.SelectedLocation = typed;
-                LoadHistory();
-                ViewBag.Error = "We don't have any restaurants in \"" + typed + "\" yet. Pick a place from the suggestions.";
-                return View("Index");
+                location = city;
+            }
+            else if (state != null && state != "")
+            {
+                location = "|" + state;
             }
         }
 
-        // location looks like "Philadelphia|PA" (one city) or "|PA" (the whole state)
-        string city = "";
-        string state = "";
+        string searchCity = "";
+        string searchState = "";
         if (location != "")
         {
             string[] parts = location.Split('|');
             if (parts.Length == 2)
             {
-                city = parts[0];
-                state = parts[1];
+                searchCity = parts[0];
+                searchState = parts[1];
             }
         }
 
         // Keep what the user picked, so the form doesn't reset
         ViewBag.SelectedCuisines = cuisines;
         ViewBag.SelectedLocation = location;
+        LoadSearchLists();
         LoadHistory();
 
-        if (cuisines.Count == 0 && city == "" && state == "")
+        if (cuisines.Count == 0 && searchCity == "" && searchState == "")
         {
             ViewBag.Error = "Please pick at least one cuisine or a location.";
             return View("Index");
@@ -80,7 +79,7 @@ public class HomeController : Controller
         {
             // The search runs through our Restaurants Web API (GET api/Restaurants/Search).
             RestaurantsApi api = new RestaurantsApi();
-            List<Restaurant> results = api.Search(string.Join(",", cuisines), city, state);
+            List<Restaurant> results = api.Search(string.Join(",", cuisines), searchCity, searchState);
 
             if (results.Count == 0)
             {
@@ -114,31 +113,6 @@ public class HomeController : Controller
             ViewBag.Location = new DataTable();
             ViewBag.Error = "Unable to load the search options. Please try again later.";
         }
-    }
-
-    private string ToLocationKey(string typed, DataTable locations)
-    {
-        string noSpaces = typed.Replace(", ", ",");
-
-        foreach (DataRow row in locations.Rows)
-        {
-            string city = row["RestaurantCity"].ToString();
-            string state = row["RestaurantState"].ToString();
-
-            if (string.Equals(noSpaces, city + "," + state, StringComparison.OrdinalIgnoreCase))
-            {
-                return city + "|" + state;
-            }
-            if (string.Equals(typed, state, StringComparison.OrdinalIgnoreCase))
-            {
-                return "|" + state;
-            }
-            if (string.Equals(typed, city, StringComparison.OrdinalIgnoreCase))
-            {
-                return city + "|" + state;
-            }
-        }
-        return "";
     }
 
     private void LoadTopRated()

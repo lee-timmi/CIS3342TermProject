@@ -12,28 +12,24 @@
 
     // Each state once (in order), with its restaurant count, for the dropdown headings
     List<string> states = new List<string>();
-    List<string> stateCounts = new List<string>();
     foreach (DataRow row in locations.Rows)
     {
         string state = row["RestaurantState"].ToString();
         if (!states.Contains(state))
         {
             states.Add(state);
-            stateCounts.Add(row["StateCount"].ToString());
         }
     }
 
-    string locationText = selectedLocation;
+    string selectedState = "";
+    string selectedCity = "";
     if (selectedLocation.Contains("|"))
     {
         string[] parts = selectedLocation.Split('|');
-        if (parts[0] == "")
+        selectedState = parts[1];
+        if (parts[0] != "")
         {
-            locationText = parts[1];
-        }
-        else
-        {
-            locationText = parts[0] + ", " + parts[1];
+            selectedCity = selectedLocation;
         }
     }
 }
@@ -58,22 +54,22 @@
         </div>
 
         <div class="search-row">
-                <input name="location" list="location-list" value="@locationText" class="search-input"
-                   placeholder="City or state, e.g. Philadelphia, PA" autocomplete="off" />
-                <datalist id="location-list">
-                    @for (int s = 0; s < states.Count; s++)
-                    {
-                        <option value="@states[s]">All of @states[s] (@stateCounts[s])</option>
-                        foreach (DataRow row in locations.Rows)
-                        {
-                            if (row["RestaurantState"].ToString() == states[s])
-                            {
-                                string place = row["RestaurantCity"] + ", " + states[s];
-                                <option value="@place">@row["CityCount"] restaurant(s)</option>
-                            }
-                        }
-                    }
-                </datalist>
+            <select name="state" id="state" class="search-input">
+                <option value="">Any state</option>
+                @foreach (string st in states)
+                {
+                    <option value="@st" selected="@(st == selectedState)">@st</option>
+                }
+            </select>
+
+            <select name="city" id="city" class="search-input">
+                <option value="">Any city</option>
+                @foreach (DataRow row in locations.Rows)
+                {
+                    string cityValue = row["RestaurantCity"] + "|" + row["RestaurantState"];
+                    <option value="@cityValue" data-state="@row["RestaurantState"]" selected="@(cityValue == selectedCity)">@row["RestaurantCity"], @row["RestaurantState"]</option>
+                }
+            </select>
 
             <button type="submit" class="btn-hp">Search</button>
             <a asp-action="Index" class="btn-hp btn-hp-outline">Clear</a>
@@ -232,3 +228,37 @@
     </div>
 </section>
 
+
+@section Scripts {
+    <script>
+        var stateBox = document.getElementById("state");
+        var cityBox = document.getElementById("city");
+
+        // Hide the cities that aren't in the picked state (all of them show for "Any state")
+        function filterCities() {
+            var state = stateBox.value;
+            for (var i = 1; i < cityBox.options.length; i++) {
+                var option = cityBox.options[i];
+                var show = (state === "" || option.getAttribute("data-state") === state);
+                option.hidden = !show;
+                option.disabled = !show;
+                if (!show && option.selected) {
+                    cityBox.value = "";
+                }
+            }
+        }
+
+        // Picking a city also picks its state
+        function matchState() {
+            var option = cityBox.options[cityBox.selectedIndex];
+            if (cityBox.value !== "") {
+                stateBox.value = option.getAttribute("data-state");
+                filterCities();
+            }
+        }
+
+        stateBox.addEventListener("change", filterCities);
+        cityBox.addEventListener("change", matchState);
+        filterCities();
+    </script>
+}
