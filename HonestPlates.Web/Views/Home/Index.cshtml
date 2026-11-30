@@ -22,6 +22,20 @@
             stateCounts.Add(row["StateCount"].ToString());
         }
     }
+
+    string locationText = selectedLocation;
+    if (selectedLocation.Contains("|"))
+    {
+        string[] parts = selectedLocation.Split('|');
+        if (parts[0] == "")
+        {
+            locationText = parts[1];
+        }
+        else
+        {
+            locationText = parts[0] + ", " + parts[1];
+        }
+    }
 }
 
 @section Styles {
@@ -44,24 +58,22 @@
         </div>
 
         <div class="search-row">
-            <select name="location" class="search-input">
-            <option value="">Any location</option>
-            @for (int s = 0; s < states.Count; s++)
-            {
-                string allValue = "|" + states[s];
-                <optgroup label="@states[s]">
-                    <option value="@allValue" selected="@(allValue == selectedLocation)">All of @states[s] (@stateCounts[s])</option>
-                    @foreach (DataRow row in locations.Rows)
+                <input name="location" list="location-list" value="@locationText" class="search-input"
+                   placeholder="City or state, e.g. Philadelphia, PA" autocomplete="off" />
+                <datalist id="location-list">
+                    @for (int s = 0; s < states.Count; s++)
                     {
-                        if (row["RestaurantState"].ToString() == states[s])
+                        <option value="@states[s]">All of @states[s] (@stateCounts[s])</option>
+                        foreach (DataRow row in locations.Rows)
                         {
-                            string value = row["RestaurantCity"] + "|" + states[s];
-                            <option value="@value" selected="@(value == selectedLocation)">@row["RestaurantCity"], @states[s] (@row["CityCount"])</option>
+                            if (row["RestaurantState"].ToString() == states[s])
+                            {
+                                string place = row["RestaurantCity"] + ", " + states[s];
+                                <option value="@place">@row["CityCount"] restaurant(s)</option>
+                            }
                         }
                     }
-                </optgroup>
-            }
-            </select>
+                </datalist>
 
             <button type="submit" class="btn-hp">Search</button>
             <a asp-action="Index" class="btn-hp btn-hp-outline">Clear</a>
