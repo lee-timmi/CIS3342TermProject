@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\HonestPlates.Data\HonestPlates.Data.csproj" />
   </ItemGroup>
 

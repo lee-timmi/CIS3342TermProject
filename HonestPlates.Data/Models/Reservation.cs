@@ -80,6 +80,126 @@ namespace HonestPlates.Data.Models
             objEmail.SendMail(repEmail, SiteEmail, "New reservation: " + ContactName + ", party of " + PartySize, body);
         }
 
+        // ---- Managing reservations (the rep's Reservations page) ----
+
+        // Every reservation for the rep's restaurant, upcoming first (TP_GetReservations).
+        public DataTable GetReservations(int representativeUserID)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_GetReservations";
+            cmd.Parameters.AddWithValue("@RepresentativeUserID", representativeUserID);
+
+            DataSet ds = db.GetDataSetUsingCmdObj(cmd);
+            return ds.Tables[0];
+        }
+
+        // Fills this object with one reservation (TP_GetReservation), so it can be changed and emailed.
+        // Returns false if it doesn't exist or isn't on this rep's restaurant.
+        public bool LoadForRep(int reservationID, int representativeUserID)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_GetReservation";
+            cmd.Parameters.AddWithValue("@ReservationID", reservationID);
+            cmd.Parameters.AddWithValue("@RepresentativeUserID", representativeUserID);
+
+            DataSet ds = db.GetDataSetUsingCmdObj(cmd);
+            if (ds.Tables[0].Rows.Count == 0)
+            {
+                return false;
+            }
+
+            DataRow row = ds.Tables[0].Rows[0];
+            ReservationID = reservationID;
+            RestaurantID = Convert.ToInt32(row["RestaurantID"]);
+            RestaurantName = row["RestaurantName"].ToString();
+            ContactName = row["ContactName"].ToString();
+            ContactPhone = row["ContactPhone"].ToString();
+            ContactEmail = row["ContactEmail"].ToString();
+            ReservationDateTime = Convert.ToDateTime(row["ReservationDateTime"]);
+            PartySize = Convert.ToInt32(row["PartySize"]);
+            Status = row["Status"].ToString();
+
+            // A visitor without an account has no UserID; a reservation with no requests has none
+            if (row["UserID"] != DBNull.Value)
+            {
+                UserID = Convert.ToInt32(row["UserID"]);
+            }
+            if (row["SpecialRequests"] != DBNull.Value)
+            {
+                SpecialRequests = row["SpecialRequests"].ToString();
+            }
+
+            return true;
+        }
+
+        // Saves this object's ReservationDateTime, PartySize and Status (TP_UpdateReservation).
+        // Returns false if it isn't on this rep's restaurant.
+        public bool UpdateReservation(int representativeUserID)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_UpdateReservation";
+            cmd.Parameters.AddWithValue("@ReservationID", ReservationID);
+            cmd.Parameters.AddWithValue("@RepresentativeUserID", representativeUserID);
+            cmd.Parameters.AddWithValue("@ReservationDateTime", ReservationDateTime);
+            cmd.Parameters.AddWithValue("@PartySize", PartySize);
+            cmd.Parameters.AddWithValue("@Status", Status);
+
+            return db.DoUpdateUsingCmdObj(cmd) > 0;
+        }
+
+        // Sets one reservation to Cancelled (TP_CancelReservation); the row is kept.
+        // Returns false if it isn't on this rep's restaurant.
+        public bool CancelReservation(int reservationID, int representativeUserID)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_CancelReservation";
+            cmd.Parameters.AddWithValue("@ReservationID", reservationID);
+            cmd.Parameters.AddWithValue("@RepresentativeUserID", representativeUserID);
+
+            bool cancelled = db.DoUpdateUsingCmdObj(cmd) > 0;
+            if (cancelled)
+            {
+                Status = "Cancelled";
+            }
+            return cancelled;
+        }
+
+        // Emails the customer (ContactEmail) that their reservation was "confirmed", "changed" or "cancelled".
+        // Copied from SendNewReservationEmail. Throws if the email can't be sent (only works on the published site).
+        public void SendStatusEmail(string whatHappened)
+        {
+            string intro;
+            if (whatHappened == "confirmed")
+            {
+                intro = "<p>Good news! <b>" + Encode(RestaurantName) + "</b> confirmed your reservation. We'll see you then:</p>";
+            }
+            else if (whatHappened == "changed")
+            {
+                intro = "<p><b>" + Encode(RestaurantName) + "</b> changed your reservation. Here are the new details:</p>";
+            }
+            else
+            {
+                intro = "<p>Sorry, <b>" + Encode(RestaurantName) + "</b> had to cancel your reservation:</p>";
+            }
+
+            string body = "<p>Hi " + Encode(ContactName) + ",</p>"
+                + intro
+                + DetailsHtml()
+                + "<p>If you have questions, please call the restaurant.</p>"
+                + "<p>Thanks for using Honest Plates!</p>";
+
+            Email objEmail = new Email();
+            objEmail.SendMail(ContactEmail, SiteEmail, "Your reservation at " + RestaurantName + " was " + whatHappened, body);
+        }
+
         // The reservation details as an HTML list
         private string DetailsHtml()
         {

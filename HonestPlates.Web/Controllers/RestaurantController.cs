@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using HonestPlates.Data.Models;
 using HonestPlates.Web.Models;
 using System.Data;
@@ -66,6 +67,11 @@ namespace HonestPlates.Web.Controllers
                     form.Website = restaurant.Website;
                     form.SocialMedia = restaurant.SocialMedia;
                     form.Owner = restaurant.Owner;
+
+
+                    // Photo manager: the rep's current photos (TP_GetPhotos)
+                    RestaurantImage images = new RestaurantImage();
+                    ViewBag.Photos = images.GetImagesForRestaurant(restaurant.RestaurantID);
 
                     // TIME columns come back as "11:00:00"; a time box wants "11:00"
                     foreach (DataRow row in restaurant.GetHours().Rows)
@@ -180,6 +186,138 @@ namespace HonestPlates.Web.Controllers
             }
         }
 
+        /* Photo manager (on the Manage page).
+        UploadPhotos (POST): checks each file, saves the good ones, and lists which were saved and which were skipped.
+        DeletePhoto (POST): deletes one photo through the Restaurants Web API.
+        Came from Project 2: ManageRestaurant.aspx's photo upload.*/
+        [HttpPost]
+        public IActionResult UploadPhotos(List<IFormFile> files, string category, string caption)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+
+            // Only the three kinds the profile uses; anything else is treated as Gallery
+            if (category != "Logo" && category != "Profile" && category != "Gallery")
+            {
+                category = "Gallery";
+            }
+            if (caption == null)
+            {
+                caption = "";
+            }
+            caption = caption.Trim();
+
+            if (files == null || files.Count == 0)
+            {
+                TempData["PhotoMessage"] = "Choose at least one photo to upload.";
+                return RedirectToAction("Manage", "Restaurant", null, "photos");
+            }
+            if (caption.Length > 200)
+            {
+                TempData["PhotoMessage"] = "Captions can be up to 200 characters.";
+                return RedirectToAction("Manage", "Restaurant", null, "photos");
+            }
+
+            try
+            {
+                Restaurant restaurant = new Restaurant();
+                DataTable mine = restaurant.GetRestaurantByRep(userID);
+                if (mine.Rows.Count == 0)
+                {
+                    TempData["PhotoMessage"] = "Save your restaurant's details first, then add photos.";
+                    return RedirectToAction("Manage");
+                }
+                int restaurantID = Convert.ToInt32(mine.Rows[0]["RestaurantID"]);
+
+                // One line per file: "name" for saved ones, "name: reason" for skipped ones
+                string saved = "";
+                string skipped = "";
+                bool savedOne = false;
+                RestaurantImage image = new RestaurantImage();
+
+                foreach (IFormFile file in files)
+                {
+                    string name = Path.GetFileName(file.FileName);
+                    string problem = PhotoFile.Problem(file);
+
+                    // A restaurant has one Logo and one Profile photo, so only the first good one is kept
+                    if (problem == "" && category != "Gallery" && savedOne)
+                    {
+                        problem = "only one " + category + " photo is kept, so the first one was used";
+                    }
+
+                    if (problem != "")
+                    {
+                        skipped = skipped + name + ": " + problem + "\n";
+                        continue;
+                    }
+
+                    if (image.AddPhoto(restaurantID, PhotoFile.ToBytes(file), file.ContentType.ToLower(), caption, category))
+                    {
+                        saved = saved + name + "\n";
+                        savedOne = true;
+                    }
+                    else
+                    {
+                        skipped = skipped + name + ": it couldn't be saved, please try again\n";
+                    }
+                }
+
+                TempData["PhotosSaved"] = saved.Trim();
+                TempData["PhotosSkipped"] = skipped.Trim();
+            }
+            catch (Exception)
+            {
+                TempData["PhotoMessage"] = "We couldn't upload your photos right now. Please try again later.";
+            }
+
+            return RedirectToAction("Manage", "Restaurant", null, "photos");
+        }
+
+        [HttpPost]
+        public IActionResult DeletePhoto(int imageID)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+
+            try
+            {
+                Restaurant restaurant = new Restaurant();
+                DataTable mine = restaurant.GetRestaurantByRep(userID);
+                if (mine.Rows.Count > 0)
+                {
+                    int restaurantID = Convert.ToInt32(mine.Rows[0]["RestaurantID"]);
+
+                    // DELETE api/Restaurants/{id}/Photos/{imageID}: false if it isn't this rep's photo
+                    RestaurantsApi api = new RestaurantsApi();
+                    if (api.DeletePhoto(restaurantID, imageID, userID))
+                    {
+                        TempData["PhotoMessage"] = "The photo was deleted.";
+                    }
+                    else
+                    {
+                        TempData["PhotoMessage"] = "We couldn't find that photo on your restaurant.";
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                TempData["PhotoMessage"] = "We couldn't delete that photo right now. Please try again later.";
+            }
+
+            return RedirectToAction("Manage", "Restaurant", null, "photos");
+        }
+
         // GET: the rep's own menu (left) and an OpenMenu lookup to use as a reference (right).
         // Nothing from OpenMenu is saved (OpenMenu API terms 3.2.1).
         [HttpGet]
@@ -205,6 +343,66 @@ namespace HonestPlates.Web.Controllers
             }
 
             return View(new MenuItemForm());
+        }
+
+        // GET /Restaurant/SuggestPrice: the "Suggest a price" button next to the item name on the Menu page.
+        // It sends the whole Add item form, so everything the rep typed is still there when the page comes back.
+        [HttpGet]
+        public IActionResult SuggestPrice(MenuItemForm form)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            // Not adding the item yet, so the form's "required" rules don't apply
+            ModelState.Clear();
+            if (form == null)
+            {
+                form = new MenuItemForm();
+            }
+
+            try
+            {
+                if (!LoadMenuPage(null, null, null))
+                {
+                    TempData["Message"] = "Add your restaurant first, then you can enter its menu.";
+                    return RedirectToAction("Manage");
+                }
+
+                string dishName = "";
+                if (form.ItemName != null)
+                {
+                    dishName = form.ItemName.Trim();
+                }
+
+                if (dishName == "")
+                {
+                    ViewBag.PriceSuggestion = "Type the item's name first, then click Suggest a price.";
+                }
+                else if (dishName.Length > 150)
+                {
+                    ViewBag.PriceSuggestion = "The name can be up to 150 characters.";
+                }
+                else
+                {
+                    int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+                    Restaurant restaurant = new Restaurant();
+                    DataTable mine = restaurant.GetRestaurantByRep(userID);
+                    int restaurantID = Convert.ToInt32(mine.Rows[0]["RestaurantID"]);
+
+                    MenuItem item = new MenuItem();
+                    PriceSuggestion suggestion = item.GetPriceSuggestion(dishName, restaurantID);
+                    ViewBag.PriceSuggestion = suggestion.Summary();
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Error = "Unable to suggest a price right now. Please try again later.";
+            }
+
+            return View("Menu", form);
         }
 
         // POST /Restaurant/AddMenuItem: adds one item the rep typed in.
@@ -306,6 +504,307 @@ namespace HonestPlates.Web.Controllers
             return RedirectToAction("Menu");
         }
 
+        /* Responses (GET): every review of the rep's restaurant, newest first, with a response box on each.
+        (POST SaveResponse): saves one response through the Reviews API, then reloads the page.
+        Came from Project 2: RespondToReviews.aspx.*/
+        [HttpGet]
+        public IActionResult Responses()
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+            List<Review> reviews = new List<Review>();
+
+            try
+            {
+                Restaurant restaurant = new Restaurant();
+                DataTable mine = restaurant.GetRestaurantByRep(userID);
+                if (mine.Rows.Count == 0)
+                {
+                    TempData["Message"] = "Add your restaurant first, then you can respond to its reviews.";
+                    return RedirectToAction("Dashboard", "Account");
+                }
+
+                int restaurantID = Convert.ToInt32(mine.Rows[0]["RestaurantID"]);
+                ViewBag.RestaurantID = restaurantID;
+                ViewBag.RestaurantName = mine.Rows[0]["RestaurantName"].ToString();
+
+                // The reviews come from our Reviews Web API (GET api/Reviews/Restaurant/{id}), already newest first
+                ReviewsApi api = new ReviewsApi();
+                reviews = api.GetReviewsForRestaurant(restaurantID);
+
+                int needsResponse = 0;
+                foreach (Review review in reviews)
+                {
+                    if (review.ResponseText == "")
+                    {
+                        needsResponse++;
+                    }
+                }
+                ViewBag.NeedsResponse = needsResponse;
+            }
+            catch (Exception)
+            {
+                ViewBag.Error = "Unable to load your reviews right now. Please try again later.";
+            }
+
+            return View(reviews);
+        }
+
+        [HttpPost]
+        public IActionResult SaveResponse(int reviewID, string responseText)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+            if (responseText == null)
+            {
+                responseText = "";
+            }
+            responseText = responseText.Trim();
+
+            if (responseText.Length > 2000)
+            {
+                TempData["Message"] = "Responses can be up to 2000 characters. Please shorten yours.";
+            }
+            else
+            {
+                try
+                {
+                    // PUT api/Reviews/{id}/Response: false if the review isn't on this rep's restaurant
+                    ReviewsApi api = new ReviewsApi();
+                    if (!api.SaveResponse(reviewID, userID, responseText))
+                    {
+                        TempData["Message"] = "We couldn't find that review on your restaurant.";
+                    }
+                    else if (responseText == "")
+                    {
+                        TempData["Message"] = "Your response was removed.";
+                    }
+                    else
+                    {
+                        TempData["Message"] = "Your response was saved. Diners can see it on your profile.";
+                    }
+                }
+                catch (Exception)
+                {
+                    TempData["Message"] = "We couldn't save your response right now. Please try again later.";
+                }
+            }
+
+            // Back to the same review on the page (#review15), so the rep doesn't lose their place
+            return RedirectToAction("Responses", "Restaurant", null, "review" + reviewID);
+        }
+
+        /*
+ * Reservations (GET): every reservation for the rep's restaurant, upcoming first, with Confirm, Change and Cancel.
+   ConfirmReservation / ChangeReservation / CancelReservation (POST): change one, email the customer, reload the page.
+   Came from Project 2: ManageReservations.aspx.
+ */
+        [HttpGet]
+        public IActionResult Reservations()
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+
+            try
+            {
+                Restaurant restaurant = new Restaurant();
+                DataTable mine = restaurant.GetRestaurantByRep(userID);
+                if (mine.Rows.Count == 0)
+                {
+                    TempData["Message"] = "Add your restaurant first, then you can manage its reservations.";
+                    return RedirectToAction("Dashboard", "Account");
+                }
+
+                ViewBag.RestaurantID = Convert.ToInt32(mine.Rows[0]["RestaurantID"]);
+                ViewBag.RestaurantName = mine.Rows[0]["RestaurantName"].ToString();
+
+                Reservation reservation = new Reservation();
+                ViewBag.Reservations = reservation.GetReservations(userID);
+            }
+            catch (Exception)
+            {
+                ViewBag.Error = "Unable to load your reservations right now. Please try again later.";
+            }
+
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult ConfirmReservation(int id)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+
+            try
+            {
+                Reservation reservation = new Reservation();
+                if (!reservation.LoadForRep(id, userID))
+                {
+                    TempData["Message"] = "We couldn't find that reservation on your restaurant.";
+                }
+                else if (reservation.Status == "Cancelled")
+                {
+                    TempData["Message"] = "That reservation was cancelled, so it can't be confirmed.";
+                }
+                else if (reservation.ReservationDateTime < DateTime.Now)
+                {
+                    TempData["Message"] = "That reservation has already passed.";
+                }
+                else
+                {
+                    reservation.Status = "Confirmed";
+                    if (reservation.UpdateReservation(userID))
+                    {
+                        TempData["Message"] = reservation.ContactName + "'s reservation is confirmed." + EmailCustomer(reservation, "confirmed");
+                    }
+                    else
+                    {
+                        TempData["Message"] = "We couldn't confirm that reservation. Please try again.";
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                TempData["Message"] = "We couldn't confirm that reservation right now. Please try again later.";
+            }
+
+            return RedirectToAction("Reservations", "Restaurant", null, "reservation" + id);
+        }
+
+        // date is "yyyy-MM-dd" and time is "HH:mm", like the Make a reservation page.
+        // A change made by the restaurant also confirms the reservation.
+        [HttpPost]
+        public IActionResult ChangeReservation(int id, string date, string time, int partySize)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+
+            try
+            {
+                Reservation reservation = new Reservation();
+                if (!reservation.LoadForRep(id, userID))
+                {
+                    TempData["Message"] = "We couldn't find that reservation on your restaurant.";
+                    return RedirectToAction("Reservations");
+                }
+                if (reservation.Status == "Cancelled")
+                {
+                    TempData["Message"] = "That reservation was cancelled, so it can't be changed.";
+                    return RedirectToAction("Reservations", "Restaurant", null, "reservation" + id);
+                }
+
+                // The same rules as Make a reservation: a real date + time, in the future, while the restaurant is open
+                string problem = "";
+                DateTime when = DateTime.MinValue;
+                if (date == null || time == null || !DateTime.TryParse(date + " " + time, out when))
+                {
+                    problem = "Pick a real date and time.";
+                }
+                else if (when <= DateTime.Now)
+                {
+                    problem = "The new time has to be in the future.";
+                }
+                else if (partySize < 1 || partySize > 20)
+                {
+                    problem = "Party size is 1 to 20.";
+                }
+                else
+                {
+                    problem = CheckOpen(reservation.RestaurantID, when);
+                }
+
+                if (problem != "")
+                {
+                    TempData["Message"] = "Not changed: " + problem;
+                }
+                else
+                {
+                    reservation.ReservationDateTime = when;
+                    reservation.PartySize = partySize;
+                    reservation.Status = "Confirmed";
+
+                    if (reservation.UpdateReservation(userID))
+                    {
+                        TempData["Message"] = reservation.ContactName + "'s reservation was changed to " +
+                                              when.ToString("dddd, MMMM d 'at' h:mm tt") + "." + EmailCustomer(reservation, "changed");
+                    }
+                    else
+                    {
+                        TempData["Message"] = "We couldn't change that reservation. Please try again.";
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                TempData["Message"] = "We couldn't change that reservation right now. Please try again later.";
+            }
+
+            return RedirectToAction("Reservations", "Restaurant", null, "reservation" + id);
+        }
+
+        [HttpPost]
+        public IActionResult CancelReservation(int id)
+        {
+            IActionResult blocked = CheckRepresentative();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+
+            int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
+
+            try
+            {
+                Reservation reservation = new Reservation();
+                if (!reservation.LoadForRep(id, userID))
+                {
+                    TempData["Message"] = "We couldn't find that reservation on your restaurant.";
+                }
+                else if (reservation.Status == "Cancelled")
+                {
+                    TempData["Message"] = "That reservation is already cancelled.";
+                }
+                else if (reservation.CancelReservation(id, userID))
+                {
+                    TempData["Message"] = reservation.ContactName + "'s reservation was cancelled." + EmailCustomer(reservation, "cancelled");
+                }
+                else
+                {
+                    TempData["Message"] = "We couldn't cancel that reservation. Please try again.";
+                }
+            }
+            catch (Exception)
+            {
+                TempData["Message"] = "We couldn't cancel that reservation right now. Please try again later.";
+            }
+
+            return RedirectToAction("Reservations", "Restaurant", null, "reservation" + id);
+        }
 
         // Restaurant Profile 5 represents "Restaurant #5"
         public IActionResult Profile(int id)
@@ -363,6 +862,22 @@ namespace HonestPlates.Web.Controllers
             catch (Exception)
             {
                 ViewBag.ReviewsError = "Unable to load reviews right now. Please try again later.";
+            }
+
+            // Rating trend (Tri's learning opportunity): monthly averages drawn as a chart in C# with ScottPlot.
+            // Separate try, so if the chart fails the rest of the profile still shows.
+            try
+            {
+                DataTable months = Rating.GetMonthlyRatings(id);
+                ViewBag.TrendMonths = months.Rows.Count;
+                if (months.Rows.Count >= RatingChart.MinimumMonths)
+                {
+                    ViewBag.TrendChart = RatingChart.ToBase64Png(months);
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.TrendError = "The rating trend isn't available right now.";
             }
 
             // Menu: the restaurant's menu items (TP_GetMenuItems).
@@ -600,6 +1115,21 @@ namespace HonestPlates.Web.Controllers
             }
 
             return true;
+        }
+
+        // Emails the customer about a confirm, change or cancel. Returns the end of the page's message.
+        // The change is already saved, so a failed email is only a warning (smtp.temple.edu only sends from the published site).
+        private string EmailCustomer(Reservation reservation, string whatHappened)
+        {
+            try
+            {
+                reservation.SendStatusEmail(whatHappened);
+                return " We emailed " + reservation.ContactEmail + " to let them know.";
+            }
+            catch (Exception)
+            {
+                return " We couldn't email the customer, so please call them at " + reservation.ContactPhone + ".";
+            }
         }
 
         private string CheckOpen(int restaurantID, DateTime when)

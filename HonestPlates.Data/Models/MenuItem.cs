@@ -53,6 +53,21 @@ namespace HonestPlates.Data.Models
             return MenuItemID > 0;
         }
 
+        // What similar dishes cost on other restaurants' menus (TP_GetPriceSuggestion).
+        // restaurantID is the rep's own restaurant, which is left out of the prices.
+        public PriceSuggestion GetPriceSuggestion(string dishName, int restaurantID)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_GetPriceSuggestion";
+            cmd.Parameters.AddWithValue("@DishName", dishName);
+            cmd.Parameters.AddWithValue("@RestaurantID", restaurantID);
+
+            DataSet ds = db.GetDataSetUsingCmdObj(cmd);
+            return new PriceSuggestion(dishName, ds.Tables[0].Rows[0]);
+        }
+
         // Deletes one item if the rep owns its restaurant. Returns false if nothing was deleted.
         public bool DeleteMenuItem(int menuItemID, int representativeUserID)
         {

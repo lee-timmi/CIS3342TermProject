@@ -1,4 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
+using HonestPlates.Data.Models;
+
 
 namespace HonestPlates.Web.Models
 {
@@ -33,5 +36,83 @@ namespace HonestPlates.Web.Models
         // Photo: HasPhoto only decides if the "Remove photo" box shows
         public bool HasPhoto { get; set; }
         public bool RemovePhoto { get; set; }
+
+        // Write a review: which restaurant it's for (a hidden field), and the optional photo
+        public int RestaurantID { get; set; }
+        public IFormFile Photo { get; set; }
+
+        // "" when the photo is fine or there isn't one; otherwise the message to show under the photo box.
+        // The rules are in PhotoFile, shared with the Photo manager.
+        public string PhotoError()
+        {
+            if (Photo == null || Photo.Length == 0)
+            {
+                return "";
+            }
+
+            string problem = PhotoFile.Problem(Photo);
+            if (problem == "")
+            {
+                return "";
+            }
+            return "That photo can't be used: " + problem + ". Choose a .jpg, .png or .gif under 1 MB.";
+        }
+
+        // The photo as bytes for the database, or null when there isn't one.
+        public byte[] PhotoBytes()
+        {
+            if (Photo == null || Photo.Length == 0)
+            {
+                return null;
+            }
+            return PhotoFile.ToBytes(Photo);
+        }
+
+
+        // ---- Review drafts (task 7) ----
+
+        // This form as a draft to save. Ratings that aren't 1-5 and dates that aren't real are left blank,
+        // so a draft never holds junk. The photo isn't part of a draft.
+        public ReviewDraft ToDraft()
+        {
+            ReviewDraft draft = new ReviewDraft();
+            draft.RestaurantID = RestaurantID;
+            draft.FoodRating = RatingOrZero(FoodRating);
+            draft.ServiceRating = RatingOrZero(ServiceRating);
+            draft.AtmosphereRating = RatingOrZero(AtmosphereRating);
+            draft.PriceRating = RatingOrZero(PriceRating);
+
+            if (ReviewText != null)
+            {
+                draft.ReviewText = ReviewText;
+            }
+
+            DateTime visit;
+            if (VisitDate != null && DateTime.TryParse(VisitDate, out visit))
+            {
+                draft.VisitDate = visit.ToString("yyyy-MM-ddTHH:mm");
+            }
+            return draft;
+        }
+
+        // Fills this form back in from a saved draft
+        public void LoadDraft(ReviewDraft draft)
+        {
+            FoodRating = draft.FoodRating;
+            ServiceRating = draft.ServiceRating;
+            AtmosphereRating = draft.AtmosphereRating;
+            PriceRating = draft.PriceRating;
+            ReviewText = draft.ReviewText;
+            VisitDate = draft.VisitDate;
+        }
+
+        private int RatingOrZero(int rating)
+        {
+            if (rating < 1 || rating > 5)
+            {
+                return 0;
+            }
+            return rating;
+        }
     }
 }

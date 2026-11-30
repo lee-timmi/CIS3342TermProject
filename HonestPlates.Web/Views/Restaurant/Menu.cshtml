@@ -28,7 +28,9 @@
     }
 
     <div class="row g-5">
-        <h2 class="section-heading">Add an item</h2>
+        @* LEFT: the rep's own menu (add + remove items) *@
+        <div class="col-lg-6">
+            <h2 class="section-heading">Add an item</h2>
 
          <form asp-action="AddMenuItem" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
@@ -46,10 +48,19 @@
                 </div>
             </div>
 
+            @* Suggest a price sends this same form to SuggestPrice with GET (it only looks prices up, nothing is saved).
+               asp-action on a button sets its formaction; formnovalidate lets it go before the form is finished. *@
             <div class="mb-3">
                 <label asp-for="ItemName" class="form-label">Item name</label>
-                <input asp-for="ItemName" class="form-control" />
+                <div class="input-group">
+                    <input asp-for="ItemName" class="form-control" />
+                    <button type="submit" asp-action="SuggestPrice" formmethod="get" formnovalidate class="btn btn-outline-secondary">Suggest a price</button>
+                </div>
                 <span asp-validation-for="ItemName" class="text-danger"></span>
+                @if (ViewBag.PriceSuggestion != null)
+                {
+                    <div class="alert alert-info small mt-2 mb-0">@ViewBag.PriceSuggestion</div>
+                }
             </div>
             <div class="mb-3">
                 <label asp-for="Description" class="form-label">Description (optional)</label>

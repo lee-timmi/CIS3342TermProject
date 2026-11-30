@@ -1,5 +1,6 @@
 using System;
 using System.Data;
+using Microsoft.Data.SqlClient;
 
 namespace HonestPlates.Data.Models
 {
@@ -35,6 +36,20 @@ namespace HonestPlates.Data.Models
                 this.Atmosphere = Convert.ToDouble(row["AvgAtmosphere"]);
                 this.HasAtmosphere = true;
             }
+        }
+
+        // One row per month with the average overall rating and review count, oldest first (TP_GetMonthlyRatings).
+        // Used for the Rating trend chart on the profile.
+        public static DataTable GetMonthlyRatings(int restaurantID)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_GetMonthlyRatings";
+            cmd.Parameters.AddWithValue("@RestaurantID", restaurantID);
+
+            DataSet ds = db.GetDataSetUsingCmdObj(cmd);
+            return ds.Tables[0];
         }
 
         public bool HasReviews()

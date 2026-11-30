@@ -21,6 +21,153 @@ namespace HonestPlates.Data.Models
         public DateTime VisitDateTime { get; set; }
         public bool HasPhoto { get; set; }
         public bool RemovePhoto { get; set; }
+        public string ReviewedBy { get; set; } = "";
+        public DateTime ReviewDate { get; set; }
+        public int HelpfulCount { get; set; }
+        public int NotHelpfulCount { get; set; }
+        public string ResponseText { get; set; } = "";
+        public DateTime ResponseDate { get; set; }       // DateTime.MinValue = no response yet
+        public string SentimentLabel { get; set; } = "";    // "Positive", "Negative" or "" (not called Sentiment: that's the ML.NET class)
+
+        // Turns one row from TP_GetReviews or TP_GetMyReviews into a Review.
+        // The two SPs return different columns, so each optional one is checked first.
+        // Same idea as Restaurant.FromCardRow.
+        public static Review FromRow(DataRow row)
+        {
+            Review review = new Review();
+            DataColumnCollection columns = row.Table.Columns;
+
+            review.ReviewID = Convert.ToInt32(row["ReviewID"]);
+            review.ReviewText = row["ReviewText"].ToString();
+            review.FoodRating = Convert.ToInt32(row["FoodRating"]);
+            review.ServiceRating = Convert.ToInt32(row["ServiceRating"]);
+            review.PriceRating = Convert.ToInt32(row["PriceRating"]);
+            review.ReviewDate = Convert.ToDateTime(row["ReviewDate"]);
+            review.HasPhoto = Convert.ToInt32(row["HasPhoto"]) == 1;
+
+            // Older Project 2 reviews can have no atmosphere rating, visit date or user
+            if (row["AtmosphereRating"] != DBNull.Value)
+            {
+                review.AtmosphereRating = Convert.ToInt32(row["AtmosphereRating"]);
+            }
+            if (row["VisitDateTime"] != DBNull.Value)
+            {
+                review.VisitDateTime = Convert.ToDateTime(row["VisitDateTime"]);
+            }
+            if (row["ResponseText"] != DBNull.Value)
+            {
+                review.ResponseText = row["ResponseText"].ToString();
+            }
+            if (row["ResponseDate"] != DBNull.Value)
+            {
+                review.ResponseDate = Convert.ToDateTime(row["ResponseDate"]);
+            }
+
+            // Only TP_GetMyReviews has RestaurantID and RestaurantName together; TP_GetReviews has the reviewer
+            if (columns.Contains("RestaurantID"))
+            {
+                review.RestaurantID = Convert.ToInt32(row["RestaurantID"]);
+            }
+            if (columns.Contains("RestaurantName"))
+            {
+                review.RestaurantName = row["RestaurantName"].ToString();
+            }
+            if (columns.Contains("UserID") && row["UserID"] != DBNull.Value)
+            {
+                review.UserID = Convert.ToInt32(row["UserID"]);
+            }
+            if (columns.Contains("FirstName"))
+            {
+                review.ReviewedBy = ReviewerName(row);
+            }
+            if (columns.Contains("HelpfulCount"))
+            {
+                review.HelpfulCount = Convert.ToInt32(row["HelpfulCount"]);
+                review.NotHelpfulCount = Convert.ToInt32(row["NotHelpfulCount"]);
+            }
+            if (columns.Contains("Sentiment") && row["Sentiment"] != DBNull.Value)
+            {
+                review.SentimentLabel = row["Sentiment"].ToString();
+            }
+
+            return review;
+        }
+
+        // Saves a new review from this object's properties (TP_AddReview), then labels it with SaveSentiment.
+        // Returns the new ReviewID, or 0 if it wasn't saved (no such user, or a rep reviewing their own restaurant).
+        public int AddReview()
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_AddReview";
+            cmd.Parameters.AddWithValue("@RestaurantID", RestaurantID);
+            cmd.Parameters.AddWithValue("@UserID", UserID);
+            cmd.Parameters.AddWithValue("@ReviewText", ReviewText);
+            cmd.Parameters.AddWithValue("@FoodRating", FoodRating);
+            cmd.Parameters.AddWithValue("@ServiceRating", ServiceRating);
+            cmd.Parameters.AddWithValue("@AtmosphereRating", AtmosphereRating);
+            cmd.Parameters.AddWithValue("@PriceRating", PriceRating);
+
+            // SQL's DATETIME can't hold DateTime.MinValue, so "no visit date" is saved as NULL
+            if (VisitDateTime == DateTime.MinValue)
+            {
+                cmd.Parameters.AddWithValue("@VisitDateTime", DBNull.Value);
+            }
+            else
+            {
+                cmd.Parameters.AddWithValue("@VisitDateTime", VisitDateTime);
+            }
+
+            // The photo is optional. Its type has to be set by hand: AddWithValue(DBNull) would send
+            // NVARCHAR, and SQL Server won't turn NVARCHAR into VARBINARY.
+            SqlParameter image = new SqlParameter("@ReviewImage", SqlDbType.VarBinary, -1);
+            SqlParameter imageType = new SqlParameter("@ReviewImageType", SqlDbType.VarChar, 50);
+            if (ImageData != null && ImageData.Length > 0)
+            {
+                image.Value = ImageData;
+                imageType.Value = ImageType;
+            }
+            else
+            {
+                image.Value = DBNull.Value;
+                imageType.Value = DBNull.Value;
+            }
+            cmd.Parameters.Add(image);
+            cmd.Parameters.Add(imageType);
+
+            int newID = Convert.ToInt32(db.ExecuteScalarFunction(cmd));
+
+            // Label it right away so the Positive/Negative badge shows on the profile
+            if (newID > 0)
+            {
+                ReviewID = newID;
+                SaveSentiment(newID, ReviewText);
+            }
+
+            return newID;
+        }
+
+        // Saves a rep's public response to one review (TP_SaveResponse). A blank response clears it.
+        // Returns false if the review isn't on this rep's restaurant.
+        public bool SaveResponse(int reviewID, int representativeUserID, string responseText)
+        {
+            if (responseText == null)
+            {
+                responseText = "";
+            }
+
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_SaveResponse";
+            cmd.Parameters.AddWithValue("@ReviewID", reviewID);
+            cmd.Parameters.AddWithValue("@RepresentativeUserID", representativeUserID);
+            cmd.Parameters.AddWithValue("@ResponseText", responseText.Trim());
+
+            return db.DoUpdateUsingCmdObj(cmd) > 0;
+        }
+
 
         // Every review for one restaurant, newest first (TP_GetReviews)
         public DataTable GetReviewsForRestaurant(int restaurantID)

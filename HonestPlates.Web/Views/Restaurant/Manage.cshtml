@@ -2,6 +2,13 @@
 @{
     bool adding = Model.RestaurantID == 0;
     ViewData["Title"] = adding ? "Add Your Restaurant" : "Edit Your Restaurant";
+    System.Data.DataTable photos = ViewBag.Photos;
+}
+
+@* The photo grid reuses the profile page's gallery styles.
+   Came from Murach's ASP.NET Core MVC, Chapter 15 Page 629 on sections in a layout. *@
+@section Styles {
+    <link rel="stylesheet" href="~/css/Profile.css" asp-append-version="true" />
 }
 
 <div class="container my-5" style="max-width: 800px;">
@@ -129,5 +136,105 @@
             <button type="submit" class="btn-hp">@(adding ? "Add restaurant" : "Save changes")</button>
             <a asp-controller="Account" asp-action="Dashboard" class="btn-hp btn-hp-outline">Cancel</a>
         </div>
-    </form>
+        </form>
+
+    @* Photo manager: only once the restaurant is saved (photos need its RestaurantID).
+       The id lets the upload and delete buttons send the rep back here (#photos). *@
+    @if (!adding)
+    {
+        <hr class="profile-divider" />
+        <h2 class="section-heading" id="photos">Photos</h2>
+        <p class="text-muted">
+            Your <strong>Logo</strong> shows on search results and your profile, and your <strong>Profile</strong> photo is the banner at the top of your profile.
+            Each new one replaces the old one. <strong>Gallery</strong> photos all show in the photo gallery on your profile.
+        </p>
+
+        @* Results of the last upload or delete. Came from Murach's ASP.NET Core MVC, Chapter 8 Page 307 on TempData. *@
+        @if (TempData["PhotoMessage"] != null)
+        {
+            <div class="alert alert-info">@TempData["PhotoMessage"]</div>
+        }
+
+        string savedList = TempData["PhotosSaved"] == null ? "" : TempData["PhotosSaved"].ToString();
+        string skippedList = TempData["PhotosSkipped"] == null ? "" : TempData["PhotosSkipped"].ToString();
+
+        @if (savedList != "")
+        {
+            <div class="alert alert-success">
+                <strong>Saved:</strong>
+                <ul class="mb-0">
+                    @foreach (string line in savedList.Split('\n'))
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (skippedList != "")
+        {
+            <div class="alert alert-warning">
+                <strong>Skipped:</strong>
+                <ul class="mb-0">
+                    @foreach (string line in skippedList.Split('\n'))
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @* enctype="multipart/form-data" is needed to send files; "multiple" lets the rep pick several at once. *@
+        <form asp-action="UploadPhotos" method="post" enctype="multipart/form-data" class="row g-3 align-items-end mb-4">
+            <div class="col-md-5">
+                <label for="files" class="form-label">Choose photos</label>
+                <input id="files" name="files" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif" multiple required />
+                <div class="form-text">.jpg, .png or .gif, under 1 MB each. Hold Ctrl (Cmd on a Mac) to pick several.</div>
+            </div>
+            <div class="col-md-3">
+                <label for="category" class="form-label">Use as</label>
+                <select id="category" name="category" class="form-select">
+                    <option value="Gallery">Gallery</option>
+                    <option value="Logo">Logo</option>
+                    <option value="Profile">Profile (banner)</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="caption" class="form-label">Caption (optional)</label>
+                <input id="caption" name="caption" class="form-control" maxlength="200" placeholder="e.g. Our patio in summer" />
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn-hp">Upload photos</button>
+            </div>
+        </form>
+
+        @* The current photos. Each image loads from Restaurant/Photo/{id}. *@
+        @if (photos == null)
+        {
+            <p class="no-reviews-msg">Your photos will show here when the page reloads.</p>
+        }
+        else if (photos.Rows.Count == 0)
+        {
+            <p class="no-reviews-msg">No photos yet. Add a logo, a banner photo and a few gallery photos to make your profile stand out.</p>
+        }
+        else
+        {
+            <div class="gallery-grid">
+                @foreach (System.Data.DataRow photo in photos.Rows)
+                {
+                    <figure class="gallery-item">
+                        <img src="@Url.Content("~/Restaurant/Photo/" + photo["ImageID"])" alt="@photo["Caption"]" />
+                        <figcaption>
+                            <span class="badge bg-secondary">@photo["ImageCategory"]</span>
+                            @photo["Caption"]
+                            <form asp-action="DeletePhoto" method="post" class="mt-2"
+                                  onsubmit="return confirm('Delete this photo? This can\'t be undone.');">
+                                <input type="hidden" name="imageID" value="@photo["ImageID"]" />
+                                <button type="submit" class="btn-hp btn-hp-outline">Delete</button>
+                            </form>
+                        </figcaption>
+                    </figure>
+                }
+            </div>
+        }
+    }
 </div>

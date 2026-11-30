@@ -93,7 +93,15 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 | Sentiment model: train + test (ML.NET, 79.15% accuracy on held-back reviews) | K. Learning Opportunities | Thimmy | ✅ Thu 11/19 |
 | Positive / negative badge on reviews + "% positive" on the profile (edited reviews re-labeled; trainer fills in any missing) | K. Learning Opportunities | Thimmy | ✅ Thu 11/19 |
 | Saved searches + recently viewed (System.Text.Json serialization into TP_UserHistory) | J. Serialization | Thimmy | ✅ Thu 11/19 |
-| Menu on the profile (grouped by section; price suggestions still to do) | I. Menu API | Thimmy (Tri's item) | ✅ Thu 11/19 |
+| Menu on the profile (grouped by section) | I. Menu API | Thimmy (Tri's item) | ✅ Thu 11/19 |
+| Write a review (optional photo) + SP add review (labeled by the sentiment model) | H. Reviewer Tools and Reservations | Tri | ✅ Sun 11/29 |
+| Review drafts: save, restore, discard (System.Text.Json into TP_ReviewDrafts) | J. Serialization | Tri | ✅ Sun 11/29 |
+| Reviews API: GET restaurant's / user's reviews, POST review (JSON + form data), PUT review, PUT response, DELETE review; called by the web app | F. Our Web APIs | Tri | ✅ Sun 11/29 |
+| Respond to reviews + SP save response (through the Reviews API) | G. Representative Tools | Tri | ✅ Sun 11/29 |
+| Manage reservations: confirm, change, cancel + email the customer + SPs | G. Representative Tools | Tri | ✅ Sun 11/29 |
+| Photo manager: upload logo, banner and gallery photos + delete through the API + SP add photo | G. Representative Tools | Tri | ✅ Sun 11/29 |
+| Price suggestions on the Menu page + SP get price suggestion | I. Menu API | Tri | ✅ Sun 11/29 |
+| Rating trend chart on the profile (ScottPlot) + SP get monthly ratings | K. Learning Opportunities | Tri | ✅ Sun 11/29 |
 
 ---
 

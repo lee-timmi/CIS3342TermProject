@@ -60,6 +60,35 @@ namespace HonestPlates.Data.Models
             return true;
         }
 
+        // Saves one photo (TP_AddRestaurantPhoto). A new Logo or Profile photo replaces the old one;
+        // Gallery photos add up. A blank caption is saved as NULL. Returns true if it saved.
+        public bool AddPhoto(int restaurantID, byte[] imageData, string contentType, string caption, string category)
+        {
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_AddRestaurantPhoto";
+            cmd.Parameters.AddWithValue("@RestaurantID", restaurantID);
+
+            // VARBINARY has to be set by hand (AddWithValue can guess the wrong type)
+            SqlParameter image = new SqlParameter("@ImageData", SqlDbType.VarBinary, -1);
+            image.Value = imageData;
+            cmd.Parameters.Add(image);
+
+            cmd.Parameters.AddWithValue("@ImageContentType", contentType);
+            if (caption == null || caption.Trim() == "")
+            {
+                cmd.Parameters.AddWithValue("@Caption", DBNull.Value);
+            }
+            else
+            {
+                cmd.Parameters.AddWithValue("@Caption", caption.Trim());
+            }
+            cmd.Parameters.AddWithValue("@ImageCategory", category);
+
+            return db.DoUpdateUsingCmdObj(cmd) > 0;
+        }
+
         // Deletes one photo, only if it's this restaurant's and this rep owns the restaurant.
         // Returns false if nothing was deleted.
         public bool DeletePhoto(int imageID, int restaurantID, int representativeUserID)
