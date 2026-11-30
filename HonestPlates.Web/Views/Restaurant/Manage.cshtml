@@ -190,7 +190,7 @@
                 <input id="files" name="files" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif" multiple required />
                 <div class="form-text">.jpg, .png or .gif, under 1 MB each. Hold Ctrl (Cmd on a Mac) to pick several.</div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-3" id="category-box">
                 <label for="category" class="form-label">Use as</label>
                 <select id="category" name="category" class="form-select">
                     <option value="Gallery">Gallery</option>
@@ -202,6 +202,7 @@
                 <label for="caption" class="form-label">Caption (optional)</label>
                 <input id="caption" name="caption" class="form-control" maxlength="200" placeholder="e.g. Our patio in summer" />
             </div>
+            <div class="col-12" id="file-choices"></div>
             <div class="col-12">
                 <button type="submit" class="btn-hp">Upload photos</button>
             </div>
@@ -238,3 +239,47 @@
         }
     }
 </div>
+
+@* When several photos are picked, show a "Use as" choice for each one and hide the single choice.
+   Came from Murach's ASP.NET Core MVC, Chapter 7 Page 271 on sections in a layout.
+   The script itself is standard JavaScript, not in the textbooks. *@
+
+@section Scripts {
+    <script>document.getElementById("files").addEventListener("change", function () {
+            var files = this.files;
+            var choices = document.getElementById("file-choices");
+            var singleBox = document.getElementById("category-box");
+            choices.innerHTML = "";
+
+            // One photo: keep the single "Use as" box
+            if (files.length <= 1) {
+                singleBox.style.display = "";
+                return;
+            }
+
+            // Several photos: one row per file, in the same order the files are sent
+            singleBox.style.display = "none";
+            for (var i = 0; i < files.length; i++) {
+                var row = document.createElement("div");
+                row.className = "d-flex align-items-center gap-2 mb-2";
+
+                var name = document.createElement("span");
+                name.className = "small text-truncate";
+                name.style.width = "260px";
+                name.textContent = files[i].name;
+
+                var select = document.createElement("select");
+                select.name = "categories";
+                select.className = "form-select form-select-sm";
+                select.style.width = "200px";
+                select.innerHTML = '<option value="Gallery">Gallery</option>' +
+                                   '<option value="Logo">Logo</option>' +
+                                   '<option value="Profile">Profile (banner)</option>';
+
+                row.appendChild(name);
+                row.appendChild(select);
+                choices.appendChild(row);
+            }
+        });
+    </script>
+}

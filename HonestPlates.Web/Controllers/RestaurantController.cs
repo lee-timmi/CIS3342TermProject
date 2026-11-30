@@ -191,7 +191,7 @@ namespace HonestPlates.Web.Controllers
         DeletePhoto (POST): deletes one photo through the Restaurants Web API.
         Came from Project 2: ManageRestaurant.aspx's photo upload.*/
         [HttpPost]
-        public IActionResult UploadPhotos(List<IFormFile> files, string category, string caption)
+        public IActionResult UploadPhotos(List<IFormFile> files, string category, List<string> categories, string caption)
         {
             IActionResult blocked = CheckRepresentative();
             if (blocked != null)
@@ -237,18 +237,32 @@ namespace HonestPlates.Web.Controllers
                 // One line per file: "name" for saved ones, "name: reason" for skipped ones
                 string saved = "";
                 string skipped = "";
-                bool savedOne = false;
+                bool savedLogo = false;
+                bool savedProfile = false;
                 RestaurantImage image = new RestaurantImage();
 
-                foreach (IFormFile file in files)
+                for (int i = 0; i < files.Count; i++)
                 {
+                    IFormFile file = files[i];
                     string name = Path.GetFileName(file.FileName);
                     string problem = PhotoFile.Problem(file);
 
-                    // A restaurant has one Logo and one Profile photo, so only the first good one is kept
-                    if (problem == "" && category != "Gallery" && savedOne)
+                    // Several photos: each has its own "Use as" choice, in the same order as the files.
+                    // One photo (or no choices sent): the single "Use as" box is used, like before.
+                    string fileCategory = category;
+                    if (categories != null && categories.Count == files.Count)
                     {
-                        problem = "only one " + category + " photo is kept, so the first one was used";
+                        fileCategory = categories[i];
+                        if (fileCategory != "Logo" && fileCategory != "Profile" && fileCategory != "Gallery")
+                        {
+                            fileCategory = "Gallery";
+                        }
+                    }
+
+                    // A restaurant has one Logo and one Profile photo, so only the first good one of each is kept
+                    if (problem == "" && ((fileCategory == "Logo" && savedLogo) || (fileCategory == "Profile" && savedProfile)))
+                    {
+                        problem = "only one " + fileCategory + " photo is kept, so the first one was used";
                     }
 
                     if (problem != "")
@@ -257,10 +271,17 @@ namespace HonestPlates.Web.Controllers
                         continue;
                     }
 
-                    if (image.AddPhoto(restaurantID, PhotoFile.ToBytes(file), file.ContentType.ToLower(), caption, category))
+                    if (image.AddPhoto(restaurantID, PhotoFile.ToBytes(file), file.ContentType.ToLower(), caption, fileCategory))
                     {
-                        saved = saved + name + "\n";
-                        savedOne = true;
+                        saved = saved + name + " (" + fileCategory + ")\n";
+                        if (fileCategory == "Logo")
+                        {
+                            savedLogo = true;
+                        }
+                        if (fileCategory == "Profile")
+                        {
+                            savedProfile = true;
+                        }
                     }
                     else
                     {
