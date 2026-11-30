@@ -321,7 +321,8 @@ namespace HonestPlates.Web.Controllers
         // GET: the rep's own menu (left) and an OpenMenu lookup to use as a reference (right).
         // Nothing from OpenMenu is saved (OpenMenu API terms 3.2.1).
         [HttpGet]
-        public IActionResult Menu(string search, string zip, string openMenuID)
+        public IActionResult Menu(string search, string zip, string openMenuID, string useSection, string useName,
+                                    string useDescription, string usePrice)
         {
             IActionResult blocked = CheckRepresentative();
             if (blocked != null)
@@ -342,7 +343,17 @@ namespace HonestPlates.Web.Controllers
                 ViewBag.Error = "Unable to load your menu right now. Please try again later.";
             }
 
-            return View(new MenuItemForm());
+            MenuItemForm form = new MenuItemForm();
+            if (useName != null)
+            {
+                form.Section = useSection;
+                form.ItemName = useName;
+                form.Description = useDescription;
+                form.Price = usePrice;
+                ViewBag.UsedMessage = "\"" + useName + "\" is in the form below. Check it, fix anything, then click Add item.";
+            }
+
+            return View(form);
         }
 
         // GET /Restaurant/SuggestPrice: the "Suggest a price" button next to the item name on the Menu page.
@@ -1095,6 +1106,7 @@ namespace HonestPlates.Web.Controllers
                 ViewBag.Zip = zip;
             }
             ViewBag.Sandbox = OpenMenuApi.UseSandbox;
+            ViewBag.OpenMenuID = openMenuID;
 
             // OpenMenu lookup, only when the rep asked for it. Its own try/catch, so the rest of the page still loads.
             OpenMenuApi openMenu = new OpenMenuApi();

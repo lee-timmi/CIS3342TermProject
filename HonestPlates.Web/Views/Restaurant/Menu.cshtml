@@ -30,7 +30,13 @@
     <div class="row g-5">
         @* LEFT: the rep's own menu (add + remove items) *@
         <div class="col-lg-6">
-            <h2 class="section-heading">Add an item</h2>
+            
+            <h2 class="section-heading" id="add-item">Add an item</h2>
+
+            @if (ViewBag.UsedMessage != null)
+            {
+                <div class="alert alert-success small">@ViewBag.UsedMessage</div>
+            }
 
          <form asp-action="AddMenuItem" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
@@ -116,13 +122,19 @@
     <div class="col-lg-6">
 
         <h2 class="section-heading">Look it up on OpenMenu</h2>
-        <p class="text-muted small">
-            Find your restaurant on OpenMenu and use its listing as a reference while you add your items. Nothing from OpenMenu is saved.
-        </p>
+            @* How to use the lookup. Standard HTML (an ordered list), not in the textbooks. *@
+            <ol class="text-muted small ps-3">
+                <li>Search for your restaurant by name and ZIP code.</li>
+                <li>Click <strong>View menu</strong> on your restaurant.</li>
+                <li>Click <strong>Use this</strong> next to a dish. It fills in the Add item form.</li>
+                <li>Check the details, add a price if it's missing, then click <strong>Add item</strong>.</li>
+            </ol>
+            
+            <p class="text-muted small">Nothing from OpenMenu is saved unless you add it yourself.</p>
 
         @if (ViewBag.Sandbox == true)
         {
-            <div class="alert alert-secondary small">Test mode: OpenMenu's sample restaurant is shown (no API calls used).</div>
+                <div class="alert alert-secondary small"> <strong>Test mode:</strong> the search always shows OpenMenu's sample restaurant, whatever you type, and uses none of our free API calls.</div>
         }
 
         @* method="get": a search only changes the URL, nothing is posted or saved. *@
@@ -173,9 +185,18 @@
                     <h4 class="h6 mt-3 mb-1 text-uppercase text-muted">@group.GroupName</h4>
                     foreach (OpenMenuItem dish in group.Items)
                     {
-                        <div class="d-flex justify-content-between border-bottom py-1 small">
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-1 small">
                             <span>@dish.Name</span>
-                            <span class="text-muted">@dish.PriceText()</span>
+                            <span class="d-flex gap-2 align-items-center">
+                                <span class="text-muted">@dish.PriceText()</span>
+                                @* "Use this": reloads the page with this dish in the Add item form and jumps to it (#add-item).
+                                   Came from Murach's ASP.NET Core MVC, Chapter 7 Page 241 on asp-route-* and Page 247 on asp-fragment. *@
+                                <a asp-action="Menu" asp-route-openMenuID="@ViewBag.OpenMenuID"
+                                   asp-route-useSection="@group.GroupName" asp-route-useName="@dish.Name"
+                                   asp-route-useDescription="@dish.Description" asp-route-usePrice="@dish.Price"
+                                   asp-fragment="add-item" class="btn btn-sm btn-outline-secondary">Use this
+                                </a>
+                            </span>
                         </div>
                     }
                 }

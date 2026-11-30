@@ -102,6 +102,7 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 | Photo manager: upload logo, banner and gallery photos + delete through the API + SP add photo | G. Representative Tools | Tri | ✅ Sun 11/29 |
 | Price suggestions on the Menu page + SP get price suggestion | I. Menu API | Tri | ✅ Sun 11/29 |
 | Rating trend chart on the profile (ScottPlot) + SP get monthly ratings | K. Learning Opportunities | Tri | ✅ Sun 11/29 |
+| Menu page OpenMenu usability: "Use this" fills the Add item form from an OpenMenu dish, numbered how-to steps, clearer test-mode note | I. Menu API | Thimmy | ✅ Mon 11/30 |
 
 ---
 
