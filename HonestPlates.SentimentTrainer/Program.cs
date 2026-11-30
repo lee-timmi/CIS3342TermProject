@@ -16,7 +16,12 @@ namespace HonestPlates.SentimentTrainer
         static void Main(string[] args)
         {
             string runFolder = AppContext.BaseDirectory;
-            string dataPath = Path.Combine(runFolder, "Data", "yelp_labelled.txt");
+            string[] dataPath = 
+            {
+                Path.Combine(runFolder, "Data", "yelp_labelled.txt"),
+                Path.Combine(runFolder, "Data", "amazon_cells_labelled.txt"),
+                Path.Combine(runFolder, "Data", "imdb_labelled.txt")
+            };
 
             // Save into the HonestPlates.Data project so the
             // website and both APIs can use the model.
@@ -29,8 +34,16 @@ namespace HonestPlates.SentimentTrainer
             // Starting point -> 1 makes 80/20 split the same on every run.
             MLContext mLContext = new MLContext(seed: 1);
 
-            // Load the 1,000 yelp sentences (tab between text and label, no header row)
-            IDataView allData = mLContext.Data.LoadFromTextFile<SentimentData>(dataPath, hasHeader: false);
+            // Load all 3,000 sentences as one list (tab between text and label, no header row).
+            // A TextLoader can read several files at once (MultiFileSource).
+            // Came from Microsoft Learn: "Load data from files and other sources" (loading several files with a TextLoader).
+            // https://learn.microsoft.com/en-us/dotnet/machine-learning/how-to-guides/load-data-ml-net
+
+            TextLoader loader = mLContext.Data.CreateTextLoader<SentimentData>(hasHeader: false);
+            IDataView allData = loader.Load(new MultiFileSource(dataPath));
+
+            Console.Write("Training on 80% of the 3,000 Yelp, Amazon, IMDb sentences...");
+
 
             // 80% to learn, 20% reserved to test with
             DataOperationsCatalog.TrainTestData split = mLContext.Data.TrainTestSplit(allData, testFraction: 0.2);
@@ -47,7 +60,6 @@ namespace HonestPlates.SentimentTrainer
             IEstimator<ITransformer> pipeline = mLContext.Transforms.Text.FeaturizeText(outputColumnName: "Features",
                 inputColumnName: "SentimentText").Append(mLContext.BinaryClassification.Trainers.SdcaLogisticRegression(trainerOptions));
 
-            Console.Write("Training on 80% of yelp_labelled.txt...");
             ITransformer model = pipeline.Fit(split.TrainSet);
 
             // Test: let model guess the 20%, then compare to real labels.

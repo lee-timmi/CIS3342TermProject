@@ -109,6 +109,7 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 | Course homepage: Term Project card (links to the published TermProject) | M. Finish and Submit | Thimmy | ✅ Mon 11/30 |
 | State + City dropdowns on the search (replace the single location dropdown; the City list follows the picked State) | C. Home and Search | Thimmy | ✅ Mon 11/30 |
 | Account pages restyled (Log In, Create Account, Verify, Forgot username/password): card layout in the site's colors | A. Setup | Thimmy | ✅ Mon 11/30 |
+| Sentiment model retrained on 3,000 sentences (Yelp + Amazon + IMDb): 84.08% accuracy on held-back sentences (was 79.15%), 82% agreement with reviewers' stars on our sample reviews (was 72%), mixed "good but bad" reviews 18 of 19 (was 13); all 133 reviews re-labeled | K. Learning Opportunities | Thimmy | ✅ Mon 11/30 |
 
 ---
 
@@ -118,7 +119,7 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 | `RestaurantReview/` | Project 1 & 2 web app |
 | `Utilities/` | Shared database connection class (`Connection.cs` is git-ignored and kept locally on each computer) |
 | `Database/` | Stored procedures (`StoredProcedures/`) |
-| `HonestPlates.SentimentTrainer/` | Trains + tests the review sentiment model (ML.NET) and saves it to `HonestPlates.Data/MLModels/`. Data: UCI "Sentiment Labelled Sentences" (Yelp), Kotzias et al., KDD 2015, CC BY 4.0 |
+| `HonestPlates.SentimentTrainer/` | Trains + tests the review sentiment model (ML.NET) and saves it to `HonestPlates.Data/MLModels/`. Data: UCI "Sentiment Labelled Sentences" (Yelp, Amazon and IMDb files, 3,000 sentences), Kotzias et al., KDD 2015, CC BY 4.0 |
 | `Lab01_Simple_Homepage/` | Course homepage (`index.html`) |
 | `Notes/` | ERD and project planning |
 | `Resources/` | Course textbooks (PDFs, stored with Git LFS) |
