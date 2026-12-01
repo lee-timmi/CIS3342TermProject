@@ -116,10 +116,9 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 ## Repository Layout
 | Folder | Contents |
 |--------|----------|
-| `RestaurantReview/` | Project 1 & 2 web app |
-| `Utilities/` | Shared database connection class (`Connection.cs` is git-ignored and kept locally on each computer) |
+| `HonestPlatesMVC/` | **The Term Project** (one ASP.NET Core MVC project; the startup project). `Controllers/` (MVC pages) and `Controllers/API/` (our two Web APIs: `RestaurantsController` at `api/Restaurants`, `ReviewsController` at `api/Reviews`); `Views/`; `wwwroot/`; `Models/` split into subfolders (like Murach's Bookstore app, Ch 13, Fig 13-2): `Databases/` (`…DB` classes that call stored procedures, e.g. `RestaurantDB`, `ReviewDB`, plus `DBConnect` in the git-ignored `Connection.cs`), `WebAPI/` (`…API` classes that call our APIs and OpenMenu, plus the data they send), `Forms/` (`…Form` classes each page's form posts), `Objects/` (plain data holders), `Tools/` (Email, Encryption, PhotoFile, RatingChart), `MachineLearning/` (Sentiment); `MLModels/SentimentModel.zip`. Learning opportunities are marked in the code: **Thimmy: Machine Learning** (`Models/MachineLearning`, `HonestPlates.SentimentTrainer`), **Tri: Rating Trend Chart** (`Models/Tools/RatingChart.cs`). Published to `TermProject`. |
 | `Database/` | Stored procedures (`StoredProcedures/`) |
-| `HonestPlates.SentimentTrainer/` | Trains + tests the review sentiment model (ML.NET) and saves it to `HonestPlates.Data/MLModels/`. Data: UCI "Sentiment Labelled Sentences" (Yelp, Amazon and IMDb files, 3,000 sentences), Kotzias et al., KDD 2015, CC BY 4.0 |
+| `HonestPlates.SentimentTrainer/` | Trains + tests the review sentiment model (ML.NET) and saves it to `HonestPlatesMVC/MLModels/` (run on a PC only; never published). Data: UCI "Sentiment Labelled Sentences" (Yelp, Amazon and IMDb files, 3,000 sentences), Kotzias et al., KDD 2015, CC BY 4.0 |
 | `Lab01_Simple_Homepage/` | Course homepage (`index.html`) |
 | `Notes/` | ERD and project planning |
 | `Resources/` | Course textbooks (PDFs, stored with Git LFS) |

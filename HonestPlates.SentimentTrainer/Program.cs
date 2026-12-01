@@ -1,14 +1,19 @@
-﻿/* Thimmy's Learning Opportunity */
+﻿/* =====================================================================================
+   LEARNING OPPORTUNITY (Thimmy): MACHINE LEARNING with ML.NET (review sentiment)
+   Trains + tests the sentiment model, saves it into HonestPlatesMVCMLModels, then labels
+   any reviews that have no label yet. Run on a PC only; it is never published.
+   ===================================================================================== */
 
-using HonestPlates.Data.Models;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using Microsoft.ML.Trainers;
+using HonestPlatesMVC.Models.Databases;
+using HonestPlatesMVC.Models.MachineLearning;
 
 namespace HonestPlates.SentimentTrainer
 {
     // train the review sentiment model once, tests it, then saves to
-    // HonestPlates.Data\MLModels\SentimentModel.zip
+    // HonestPlatesMVC\MLModels\SentimentModel.zip
     // Website only reads from the file, never trains it.
 
     internal class Program
@@ -23,12 +28,12 @@ namespace HonestPlates.SentimentTrainer
                 Path.Combine(runFolder, "Data", "imdb_labelled.txt")
             };
 
-            // Save into the HonestPlates.Data project so the
-            // website and both APIs can use the model.
+            // Save into the HonestPlatesMVC project so the
+            // website and its two APIs can use the model.
             // Goes up net8.0 -> Debug -> Bin -> HonestPlates.SentimentTrainer
             // -> solution folder
 
-            string modelFolder = Path.GetFullPath(Path.Combine(runFolder, "..", "..", "..", "..", "HonestPlates.Data", "MLModels"));
+            string modelFolder = Path.GetFullPath(Path.Combine(runFolder, "..", "..", "..", "..", "HonestPlatesMVC", "MLModels"));
             string modelPath = Path.Combine(modelFolder, "SentimentModel.zip");
 
             // Starting point -> 1 makes 80/20 split the same on every run.
@@ -100,7 +105,7 @@ namespace HonestPlates.SentimentTrainer
 
             // Label every review in the database that doesn't have a label yet
             Console.WriteLine();
-            int labeled = Review.LabelMissingReviews();
+            int labeled = ReviewDB.LabelMissingReviews();
             Console.WriteLine("Labeled " + labeled + " reviews in the database that had no sentiment yet.");
 
         }

@@ -11,10 +11,9 @@ packages/
 
 # ---- Per-computer database settings: contains your password and the
 #      University vs. Home connection choice. Each PC keeps its own copy. ----
-Utilities/Connection.cs
 
 # ---- OneDrive sync-conflict duplicates (not part of the project) ----
 *-1.aspx
 *.aspx-1.cs
 
-HonestPlates.Data/Connection.cs
+HonestPlatesMVC/Models/Databases/Connection.cs

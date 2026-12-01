@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Honest Plates (CIS3342 Term Project): one ASP.NET Core MVC project.
+       Controllers/      MVC pages; Controllers/API/ holds our two Web APIs (api/Restaurants, api/Reviews)
+       Models/           DomainModels, DataLayer, ViewModels, ApiClients, MachineLearning, Helpers
+       Views/, wwwroot/  pages, CSS, images
+       MLModels/         the trained sentiment model (made by HonestPlates.SentimentTrainer) -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Microsoft.ML" Version="6.0.0" />
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="MLModels\SentimentModel.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
