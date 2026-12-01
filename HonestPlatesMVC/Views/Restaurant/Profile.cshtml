@@ -13,6 +13,13 @@
     DataTable photos = ViewBag.Photos;
     DataTable reviews = ViewBag.Reviews;
     RatingDB rating = ViewBag.Rating;
+
+    string votedReviews = Context.Session.GetString("VotedReviews");
+    if (votedReviews == null)
+    {
+        votedReviews = ",";
+    }
+
 }
 
 @section Styles {
@@ -246,10 +253,24 @@ else
 
     foreach (DataRow review in reviews.Rows)
     {
-        <div class="review-card">
+        <div class="review-card" id="review@(review["ReviewID"])">
             <div class="review-header">
                 <span class="review-author">@ReviewDB.ReviewerName(review)</span>
                 <span class="review-date">@Convert.ToDateTime(review["ReviewDate"]).ToString("MMMM d, yyyy")</span>
+
+                @{
+                    bool alreadyVoted = votedReviews.Contains("," + review["ReviewID"] + ",");
+                }
+                <form asp-controller="Review" asp-action="Vote" method="post" class="review-actions mt-2">
+                    <input type="hidden" name="reviewID" value="@review["ReviewID"]" />
+                    <input type="hidden" name="restaurantID" value="@Model.RestaurantID" />
+                    <button type="submit" name="helpful" value="true" class="btn-vote btn-helpful" disabled="@alreadyVoted">
+                        👍 Helpful (@review["HelpfulCount"])
+                    </button>
+                    <button type="submit" name="helpful" value="false" class="btn-vote btn-not-helpful" disabled="@alreadyVoted">
+                        👎 Not helpful (@review["NotHelpfulCount"])
+                    </button>
+                </form>
 
                 @* Learning opportunity (Thimmy, Machine Learning): the Positive / Negative badge. *@
                 @if (review["Sentiment"] != DBNull.Value)

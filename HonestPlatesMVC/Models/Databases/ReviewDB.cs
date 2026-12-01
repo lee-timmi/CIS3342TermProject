@@ -169,6 +169,18 @@ namespace HonestPlatesMVC.Models.Databases
             return db.DoUpdateUsingCmdObj(cmd) > 0;
         }
 
+        // Adding Vote 
+        public bool AddVote (int reviewID, bool helpful){
+            DBConnect db = new DBConnect();
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.CommandText = "TP_AddReviewVote";
+            cmd.Parameters.AddWithValue("@ReviewID", reviewID);
+            cmd.Parameters.AddWithValue("@Helpful", helpful);
+
+            return db.DoUpdateUsingCmdObj(cmd) > 0;
+        }
+
 
         // Every review for one restaurant, newest first (TP_GetReviews)
         public DataTable GetReviewsForRestaurant(int restaurantID)

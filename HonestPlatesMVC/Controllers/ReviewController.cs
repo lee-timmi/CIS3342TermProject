@@ -336,6 +336,43 @@ namespace HonestPlatesMVC.Controllers
             return RedirectToAction("Add", new { id = restaurantID });
         }
 
+        [HttpPost]
+        public IActionResult Vote (int reviewID, int restaurantID, bool helpful)
+        {
+            string voted = HttpContext.Session.GetString("VotedReviews");
+            if (voted == null)
+            {
+                voted = ",";
+            }
+
+            if (voted.Contains("," + reviewID + ","))
+            {
+                TempData["Message"] = "You already voted on that review.";
+            }
+            else
+            {
+                try
+                {
+                    ReviewDB review = new ReviewDB();
+                    if (review.AddVote(reviewID, helpful))
+                    {
+                        HttpContext.Session.SetString("VotedReviews", voted + reviewID + ",");
+                    }
+                    else
+                    {
+                        TempData["Message"] = "We couldn't record your vote. Please try again.";
+                    }
+                }
+                catch (Exception)
+                {
+                    TempData["Message"] = "We couldn't record your vote. Please try again.";
+                }
+            }
+
+            return RedirectToAction("Profile", "Restaurant", new { id = restaurantID }, "review" + reviewID);
+        }
+
+
         [HttpPost] // Delete review; return to dashboard after
         public IActionResult Delete(int id)
         {

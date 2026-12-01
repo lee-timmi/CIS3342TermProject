@@ -263,6 +263,21 @@
     color: #fff;
 }
 
+.btn-vote:disabled,
+.btn-vote:disabled:hover {
+    opacity: 0.5;
+    cursor: default;
+    background: transparent;
+}
+
+.btn-helpful:disabled:hover {
+    color: #2d7a4f;
+}
+
+.btn-not-helpful:disabled:hover {
+    color: #c43030;
+}
+
 /* ── Average ratings summary ──────────────── */
 .rating-summary {
     background: #faf7f4;
