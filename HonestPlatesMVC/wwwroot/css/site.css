@@ -199,3 +199,70 @@ Came from Murach's ASP.NET Core MVC, Chapter 3 Page 97 on working with images. *
     border-radius: 8px;
     margin-bottom: 24px;
  }
+
+/* ── Page cards (same look as Log In / Create Account in Account.css) ──────────
+   Every inner page (Dashboard, Manage, Menu, Reservations, Responses, Write/Edit review,
+   Reserve, Error) starts with <div class="container my-5"> and a .page-banner photo.
+   These rules turn that box into a white card on the cream page, with the photo across
+   the top, without changing the pages themselves. Standard CSS, not in the textbooks. */
+main {
+    flex: 1;
+    background: var(--cream);
+}
+
+main > .container.my-5 {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(26, 18, 16, 0.08);
+    padding: 2rem 2.25rem 2.25rem;
+    overflow: hidden;              /* keeps the photo inside the rounded corners */
+}
+
+    /* The photo strip runs edge to edge across the top of the card */
+    main > .container.my-5 > .page-banner:first-child {
+        display: block;
+        width: calc(100% + 4.5rem);
+        max-width: none;
+        height: 150px;
+        margin: -2rem -2.25rem 1.75rem;
+        border-radius: 0;
+    }
+
+    main > .container.my-5 h1 {
+        font-family: 'Noto Serif', serif;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    /* Fields: soft cream boxes that turn white with a red outline when clicked into */
+    main > .container.my-5 .form-control,
+    main > .container.my-5 .form-select {
+        background-color: var(--cream);
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+    }
+
+        main > .container.my-5 .form-control:focus,
+        main > .container.my-5 .form-select:focus {
+            background-color: #fff;
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(196, 48, 48, 0.15);
+        }
+
+    main > .container.my-5 .form-check-input:checked {
+        background-color: var(--red);
+        border-color: var(--red);
+    }
+
+/* Phones: a little less padding inside the card */
+@media (max-width: 600px) {
+    main > .container.my-5 {
+        padding: 1.5rem 1.25rem 1.75rem;
+    }
+
+        main > .container.my-5 > .page-banner:first-child {
+            width: calc(100% + 2.5rem);
+            margin: -1.5rem -1.25rem 1.25rem;
+        }
+}
