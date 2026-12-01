@@ -80,7 +80,7 @@ namespace HonestPlatesMVC.Controllers.API
 
         // PUT api/Restaurants/36 (JSON body): saves changes to a restaurant.
         // Returns true if it was saved; false if it isn't this rep's restaurant, fields are missing, or nothing changed
-        [HttpPost("{id}")]
+        [HttpPut("{id}")]
         public Boolean UpdateRestaurant(int id, [FromBody] RestaurantDB restaurant)
         {
             return SaveChanges(id, restaurant);
