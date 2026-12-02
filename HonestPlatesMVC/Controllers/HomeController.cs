@@ -110,7 +110,7 @@ public class HomeController : Controller
         catch (Exception)
         {
             ViewBag.Cuisines = new List<String>();
-            ViewBag.Location = new DataTable();
+            ViewBag.Locations = new DataTable();
             ViewBag.Error = "Unable to load the search options. Please try again later.";
         }
     }

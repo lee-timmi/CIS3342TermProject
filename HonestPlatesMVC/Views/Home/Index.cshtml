@@ -75,6 +75,9 @@
         </div>
         <p class="search-hint">Pick one or more cuisines, a city, a state, or any mix. Clear starts over.</p>
 
+        @* A reviewer can add a restaurant that isn't listed, then review it (Prof. Pascucci's request). *@
+        <p class="search-hint">Can't find the restaurant? <a asp-controller="Review" asp-action="AddRestaurant">Add it and write a review</a></p>
+
         @if (ViewBag.Error != null)
         {
             <p class="search-error">@ViewBag.Error</p>

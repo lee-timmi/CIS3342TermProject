@@ -336,6 +336,72 @@ namespace HonestPlatesMVC.Controllers
             return RedirectToAction("Add", new { id = restaurantID });
         }
 
+        // GET /Review/AddRestaurant: the "Can't find the restaurant?" form (Prof. Pascucci's request).
+        // Logged-in users only, like Write a review.
+        [HttpGet]
+        public IActionResult AddRestaurant()
+        {
+            IActionResult blocked = CheckLoggedIn();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+            return View(new NewRestaurantForm());
+        }
+
+        // POST /Review/AddRestaurant: saves the restaurant with no rep, then opens Write a review for it.
+        [HttpPost]
+        public IActionResult AddRestaurant(NewRestaurantForm form)
+        {
+            IActionResult blocked = CheckLoggedIn();
+            if (blocked != null)
+            {
+                return blocked;
+            }
+            if (!ModelState.IsValid)
+            {
+                return View(form);
+            }
+
+            try
+            {
+                RestaurantDB restaurant = new RestaurantDB();
+                restaurant.RepresentativeUserID = 0;         
+                restaurant.Name = form.Name.Trim();
+                restaurant.Cuisine = form.Cuisine.Trim();
+                restaurant.Street = form.Street.Trim();
+                restaurant.City = form.City.Trim();
+                restaurant.State = form.State.Trim().ToUpper();
+                restaurant.Zip = form.Zip.Trim();
+
+                restaurant.Phone = "";
+                if (form.Phone != null)
+                {
+                    restaurant.Phone = form.Phone.Trim();
+                }
+                restaurant.Description = "Added by an Honest Plates reviewer.";
+                if (form.Description != null && form.Description.Trim() != "")
+                {
+                    restaurant.Description = form.Description.Trim();
+                }
+
+                if (!restaurant.AddRestaurant())
+                {
+                    ModelState.AddModelError("", "We couldn't add that restaurant. Please try again.");
+                    return View(form);
+                }
+
+                TempData["DraftMessage"] = "Thanks! " + restaurant.Name + " was added to Honest Plates. Now write your review.";
+
+                return RedirectToAction("Add", new { id = restaurant.RestaurantID });
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError("", "We couldn't add that restaurant right now. Please try again later.");
+                return View(form);
+            }
+        }
+
         [HttpPost]
         public IActionResult Vote (int reviewID, int restaurantID, bool helpful)
         {

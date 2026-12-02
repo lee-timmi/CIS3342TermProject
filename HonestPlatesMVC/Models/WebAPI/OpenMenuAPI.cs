@@ -9,7 +9,7 @@ namespace HonestPlatesMVC.Models.WebAPI
     {
         // true = OpenMenu's free "sample" restaurant: no key, and no calls used from our ~100 per month.
         // Set to false only for the final real check and the demo.
-        public static bool UseSandbox = true;
+        public static bool UseSandbox = false;
 
         private string baseUrl = "https://www.openmenu.com/api/v2/";
 

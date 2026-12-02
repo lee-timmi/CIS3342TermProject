@@ -5,7 +5,7 @@ namespace HonestPlatesMVC.Models.MachineLearning
     // =====================================================================================
     // LEARNING OPPORTUNITY (Thimmy): MACHINE LEARNING with ML.NET (review sentiment)
     //   - HonestPlates.SentimentTrainer trains + tests a model on 3,000 labelled sentences
-    //     (UCI Yelp/Amazon/IMDb; 84% accuracy on held-back sentences) and saves MLModelsSentimentModel.zip.
+    //     (UCI Yelp/Amazon/IMDb; 84% accuracy on held-back sentences) and saves MLModels\SentimentModel.zip.
     //   - This class loads that model and labels any review text "Positive" or "Negative".
     //   - ReviewDB.SaveSentiment stores the label; the profile shows the badges and "% positive".
     // =====================================================================================

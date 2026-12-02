@@ -1,0 +1,72 @@
+﻿@model NewRestaurantForm
+@{
+    ViewData["Title"] = "Add a Restaurant";
+}
+
+@* A reviewer adds a restaurant that isn't listed, then reviews it (Prof. Pascucci's request).
+   Came from Murach's ASP.NET Core MVC, Chapter 2 Page 75 on forms with validation messages. *@
+<div class="container my-5" style="max-width: 720px;">
+    @* Came from Murach's ASP.NET Core MVC, Chapter 3 Page 97 on working with images. *@
+    <img src="~/images/hero.jpg" alt="Food at an Honest Plates restaurant" class="page-banner" />
+
+    <h1 class="mb-1">Add a restaurant</h1>
+    <p class="text-muted mb-4">Can't find a restaurant on Honest Plates? Add the basics here, then write the first review.</p>
+
+    <form asp-action="AddRestaurant" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Name" class="form-label">Restaurant name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Cuisine" class="form-label">Cuisine</label>
+                    <input asp-for="Cuisine" class="form-control" placeholder="e.g. Italian" />
+                    <span asp-validation-for="Cuisine" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Street" class="form-label">Street address</label>
+                <input asp-for="Street" class="form-control" />
+                <span asp-validation-for="Street" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="City" class="form-label">City</label>
+                    <input asp-for="City" class="form-control" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="State" class="form-label">State</label>
+                    <input asp-for="State" class="form-control" maxlength="2" placeholder="PA" />
+                    <span asp-validation-for="State" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Zip" class="form-label">ZIP code</label>
+                    <input asp-for="Zip" class="form-control" maxlength="5" />
+                    <span asp-validation-for="Zip" class="text-danger"></span>
+                </div>
+            </div>
+
+             <div class="mb-3">
+                <label asp-for="Phone" class="form-label">Phone (optional)</label>
+                <input asp-for="Phone" class="form-control" placeholder="e.g. 215-555-1234" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label">Short description (optional)</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+             <div class="d-flex gap-3">
+                <button type="submit" class="btn-hp">Add and write a review</button>
+                <a asp-controller="Home" asp-action="Index" class="btn-hp btn-hp-outline">Cancel</a>
+            </div>
+    </form>
+</div>
