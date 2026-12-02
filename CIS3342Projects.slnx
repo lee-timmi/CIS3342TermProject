@@ -1,5 +1,4 @@
 <Solution>
   <Project Path="HonestPlatesMVC/HonestPlatesMVC.csproj" />
   <Project Path="HonestPlates.SentimentTrainer/HonestPlates.SentimentTrainer.csproj" Id="6c303b9c-5ad9-4b83-99a3-d475920c8705" />
-  <Project Path="Lab01_Simple_Homepage/CIS3342Projects.csproj" Id="59cd314d-afe4-4bc3-867a-c6834e8766a3" />
 </Solution>
