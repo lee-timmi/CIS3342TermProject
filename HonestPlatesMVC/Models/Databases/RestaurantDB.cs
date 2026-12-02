@@ -144,14 +144,7 @@ namespace HonestPlatesMVC.Models.Databases
         */
         private void AddFields(SqlCommand cmd)
         {
-            if (RepresentativeUserID <= 0) // 0 = no rep yet (a restaurant added by a reviewer)
-            {
-                cmd.Parameters.AddWithValue("@RepresentativeUserID", DBNull.Value);
-            } else
-            {
-                cmd.Parameters.AddWithValue("@RepresentativeUserID", RepresentativeUserID);
-            }
-
+            cmd.Parameters.AddWithValue("@RepresentativeUserID", RepresentativeUserID);
             cmd.Parameters.AddWithValue("@RestaurantName", Name);
             cmd.Parameters.AddWithValue("@RestaurantAddress", Street);
             cmd.Parameters.AddWithValue("@RestaurantCity", City);
