@@ -35,13 +35,13 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 - **Reviewer tools:** write a review (Food, Service, Atmosphere, Price, visit date, optional photo), then edit or delete it from **My Reviews**.
 - **Representative tools:** add and edit a restaurant and its hours, upload several photos at once (1 MB max each), respond to reviews, and manage reservations.
 - **Reservations:** anyone can book a table. The rep is emailed about each new reservation, and the customer is emailed when the rep changes or cancels it.
-- **Menus (Documenu API):** reps can import a real restaurant's menu by name and ZIP code, or enter their own and get suggested prices from similar dishes nearby. A saved copy of each menu is kept, so profiles don't call the API every time.
+- **Menus (OpenMenu API):** reps look up their restaurant on OpenMenu by name and ZIP code, fill the Add item form from a real dish with "Use this", or enter their own items and get suggested prices from similar dishes. The menu is saved in our database, so profiles don't call the API every time.
 - **Saved searches and recently viewed:** each user's searches and recently viewed restaurants are saved (using serialization) and come back on their next visit.
 
 **How the code is organized:**
 - **Web app (ASP.NET Core MVC):** controllers and Razor Views for every page. The logic lives in classes, not in the controllers.
 - **Restaurants API** and **Reviews API:** RESTful Web APIs (GET, POST, PUT, DELETE) that take and return our own classes as JSON, with form-data versions of some methods. The web app calls them from server-side code.
-- **Third-party API:** Documenu for menus.
+- **Third-party API:** OpenMenu for menus (replaced Documenu, which shut down, with the professor's approval).
 - **Database:** every table and stored procedure starts with `TP_`, and all database work goes through stored procedures.
 - **Learning opportunities:** review sentiment with **ML.NET** (Thimmy) and **rating trend charts** (Tri).
 
@@ -117,7 +117,7 @@ Project 2 rebuilt in **ASP.NET Core MVC** with Razor Views. The site now runs on
 | Folder | Contents |
 |--------|----------|
 | `HonestPlatesMVC/` | **The Term Project** (one ASP.NET Core MVC project; the startup project). `Controllers/` (MVC pages) and `Controllers/WebAPI/` (our two Web APIs, which answer requests: `RestaurantsController` at `api/Restaurants`, `ReviewsController` at `api/Reviews`); `Views/`; `wwwroot/`; `Models/` split into subfolders (like Murach's Bookstore app, Ch 13, Fig 13-2): `Databases/` (`…DB` classes that call stored procedures, e.g. `RestaurantDB`, `ReviewDB`, plus `DBConnect` in the git-ignored `Connection.cs`), `APICalls/` (`…APICalls` classes that call our two Web APIs and OpenMenu: `RestaurantsAPICalls`, `ReviewsAPICalls`, `OpenMenuAPICalls`), `Forms/` (`…Form` classes each page's form posts), `Objects/` (plain data holders), `Tools/` (Email, Encryption, PhotoFile, RatingChart), `MachineLearning/` (Sentiment); `MLModels/SentimentModel.zip`. Learning opportunities are marked in the code: **Thimmy: Machine Learning** (`Models/MachineLearning`, `HonestPlates.SentimentTrainer`), **Tri: Rating Trend Chart** (`Models/Tools/RatingChart.cs`). Published to `TermProject`. |
-| `Database/` | Stored procedures (`StoredProcedures/`) |
+| `Database/` | The 52 `TP_` stored procedures the site uses, one `.sql` file each (`StoredProcedures/`) |
 | `HonestPlates.SentimentTrainer/` | Trains + tests the review sentiment model (ML.NET) and saves it to `HonestPlatesMVC/MLModels/` (run on a PC only; never published). Data: UCI "Sentiment Labelled Sentences" (Yelp, Amazon and IMDb files, 3,000 sentences), Kotzias et al., KDD 2015, CC BY 4.0 |
 | `Lab01_Simple_Homepage/` | Course homepage (`index.html`) |
 | `Notes/` | ERD and project planning |

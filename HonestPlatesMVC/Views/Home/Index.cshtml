@@ -6,8 +6,17 @@
     List<string> cuisines = ViewBag.Cuisines;
     DataTable locations = ViewBag.Locations;
 
-    List<string> selectedCuisines = ViewBag.SelectedCuisines ?? new List<string>();
-    string selectedLocation = ViewBag.SelectedLocation ?? "";
+    // What the user picked last time (nothing on the first visit)
+    List<string> selectedCuisines = ViewBag.SelectedCuisines;
+    if (selectedCuisines == null)
+    {
+        selectedCuisines = new List<string>();
+    }
+    string selectedLocation = ViewBag.SelectedLocation;
+    if (selectedLocation == null)
+    {
+        selectedLocation = "";
+    }
 
     // Each state once (in order), with its restaurant count, for the dropdown headings
     List<string> states = new List<string>();

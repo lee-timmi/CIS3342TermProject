@@ -4,11 +4,12 @@ using HonestPlatesMVC.Models.Databases;
 
 namespace HonestPlatesMVC.Models.Tools
 {
-    // Encrpyting & Decrypting using AES-256 (using a 256-bit key)
+    // Encrypts and decrypts passwords, security answers and the login cookie with AES-256 (a 256-bit key).
+    // Uses System.Security.Cryptography (Microsoft Docs: Aes, Rfc2898DeriveBytes.Pbkdf2); not in the textbooks.
     public static class Encryption
     {
         // 256-bit AES key, sourced from Connection.cs (pp1, pp2)
-        // Make a 256-bit key from both pp1 and pp2 every time 100,000 times.
+        // The key is made from pp1 and pp2, scrambled 100,000 times.
         private static readonly byte[] key = Rfc2898DeriveBytes.Pbkdf2( // turns pass into key
             Encoding.UTF8.GetBytes(EncryptionSecret.pp1),
             Encoding.UTF8.GetBytes(EncryptionSecret.pp2),
@@ -16,8 +17,8 @@ namespace HonestPlatesMVC.Models.Tools
             HashAlgorithmName.SHA256,
             32); // length of the key: 32 bytes = 256 bits.
 
-        // Plain text input; Base64 text output (randomIV stored infront of encypted byte)
-        // random IV + lock w/ key, apply IV on front and turn into text.
+        // Plain text in; Base64 text out (a random IV is stored in front of the encrypted bytes).
+        // A new random IV every time, so the same password never looks the same twice.
         public static string Encrypt (string plainText) 
         {
             using (Aes aes = Aes.Create())
@@ -38,9 +39,9 @@ namespace HonestPlatesMVC.Models.Tools
             }
         }
 
-        // Input Base64 text fron Encrypt and plain text outputs.
-        // Exception if text DID not from Encryt(), or secret changed.
-        // Convert text back into bytes, take off the IV, the unlock w/ key.
+        // Base64 text from Encrypt in; plain text out.
+        // Throws an exception if the text didn't come from Encrypt(), or the secret changed.
+        // Turns the text back into bytes, takes off the IV, then decrypts with the key.
         public static string Decrypt (string encryptedText)
         {
             byte[] allBytes = Convert.FromBase64String(encryptedText);
@@ -57,6 +58,6 @@ namespace HonestPlatesMVC.Models.Tools
                 byte[] plainBytes = aes.DecryptCbc(encryptedBytes, iv);
                 return Encoding.UTF8.GetString(plainBytes);
             }
-         }
+        }
     }
 }

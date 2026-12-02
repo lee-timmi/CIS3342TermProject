@@ -1,61 +1,27 @@
-using System;
 using System.Net.Mail;
 
 namespace HonestPlatesMVC.Models.Tools
 {
-    // Sends an email through Temple's mail server.
-    // Same public API as Prof. Pascucci's Email class (CIS-3342 site, "Email Example": Email_class.htm):
-    //   Email objEmail = new Email();
-    //   objEmail.SendMail(recipient, sender, subject, body);   // throws an exception if it fails
-    // Difference: a new MailMessage is built for every SendMail call, so one Email object can send
-    // several messages without the recipients piling up.
-
-    // Came from Project 2 (Prof. Pascucci's Email class, CIS-3342 site "Email Example"); not in the textbooks.
+    // Sends the site's emails (the verification code and the reservation notices) through Temple's mail server.
+    // Every email is an HTML message. A new MailMessage is built for each call, so one Email object
+    // can send several emails without the recipients piling up.
+    // Uses System.Net.Mail (Microsoft Docs: SmtpClient, MailMessage); not in the textbooks.
     public class Email
     {
-        private string mailHost = "smtp.temple.edu";
-        private bool htmlBody = true;
-        private MailPriority priority = MailPriority.Normal;
+        private const string TempleMailServer = "smtp.temple.edu";
 
-        public string MailHost
+        // Sends one HTML email. Throws an exception if it can't be sent, so the caller can show a message.
+        public void Send(string toAddress, string fromAddress, string subject, string htmlBody)
         {
-            get { return mailHost; }
-            set { mailHost = value; }
-        }
+            MailMessage message = new MailMessage();
+            message.To.Add(new MailAddress(toAddress));
+            message.From = new MailAddress(fromAddress);
+            message.Subject = subject;
+            message.Body = htmlBody;
+            message.IsBodyHtml = true;
 
-        public bool HTMLBody
-        {
-            get { return htmlBody; }
-            set { htmlBody = value; }
-        }
-
-        public MailPriority Priority
-        {
-            get { return priority; }
-            set { priority = value; }
-        }
-
-        // Sends one email. cc / bcc are optional. Throws an exception if the email can't be sent.
-        public void SendMail(String recipient, String sender, String subject, String body, String cc = "", String bcc = "")
-        {
-            MailMessage objMail = new MailMessage();
-            objMail.To.Add(new MailAddress(recipient));
-            objMail.From = new MailAddress(sender);
-            if (cc != "")
-            {
-                objMail.CC.Add(new MailAddress(cc));
-            }
-            if (bcc != "")
-            {
-                objMail.Bcc.Add(new MailAddress(bcc));
-            }
-            objMail.Subject = subject;
-            objMail.Body = body;
-            objMail.IsBodyHtml = this.htmlBody;
-            objMail.Priority = this.priority;
-
-            SmtpClient smtpMailClient = new SmtpClient(this.mailHost);
-            smtpMailClient.Send(objMail);
+            SmtpClient server = new SmtpClient(TempleMailServer);
+            server.Send(message);
         }
     }
 }

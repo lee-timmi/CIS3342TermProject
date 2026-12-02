@@ -115,7 +115,6 @@ namespace HonestPlatesMVC.Models.Databases
 
         // One search or top-rated row -> a Restaurant for a card (only the card's fields are filled).
         // Used by the Restaurants API search and the home page's Top rated.
-        // Came from Prof. Pascucci's CIS3342 site: CustomerServiceController (one object per row).
         public static RestaurantDB FromCardRow (DataRow row)
         {
             RestaurantDB restaurant = new RestaurantDB();

@@ -8,7 +8,6 @@ namespace HonestPlatesMVC.Controllers.WebAPI
      * The Reviews Web API: one job, review data (Thimmy's Restaurants API does restaurants).
        Every URL starts with api/Reviews.
        Set up the same way as RestaurantsController.
-       Came from Prof. Pascucci's CIS3342 site: ASP.NET Core Web API Example (TeamsController).
     */
     [Produces("application/json")]
     [Route("api/[controller]")]
@@ -26,7 +25,7 @@ namespace HonestPlatesMVC.Controllers.WebAPI
             DataTable rows = review.GetReviewsForRestaurant(restaurantID);
 
             // TP_GetReviews doesn't return RestaurantID, so fill it in from the URL
-            List<ReviewDB> reviews = ToList(rows);
+            List<ReviewDB> reviews = MakeReviewList(rows);
             foreach (ReviewDB item in reviews)
             {
                 item.RestaurantID = restaurantID;
@@ -42,7 +41,7 @@ namespace HonestPlatesMVC.Controllers.WebAPI
             DataTable rows = review.GetReviewsByUser(userID);
 
             // TP_GetMyReviews doesn't return UserID, so fill it in from the URL
-            List<ReviewDB> reviews = ToList(rows);
+            List<ReviewDB> reviews = MakeReviewList(rows);
             foreach (ReviewDB item in reviews)
             {
                 item.UserID = userID;
@@ -176,7 +175,7 @@ namespace HonestPlatesMVC.Controllers.WebAPI
             return rating >= 1 && rating <= 5;
         }
 
-        private List<ReviewDB> ToList(DataTable rows)
+        private List<ReviewDB> MakeReviewList(DataTable rows)
         {
             List<ReviewDB> reviews = new List<ReviewDB>();
             foreach (DataRow row in rows.Rows)

@@ -8,7 +8,6 @@ namespace HonestPlatesMVC.Controllers.WebAPI
     /*
      * The Restaurants Web API: one job, restaurant data (Tri's Reviews API does reviews).
        Every URL starts with api/Restaurants.
-       Came from Prof. Pascucci's CIS3342 site: ASP.NET Core Web API Example (TeamsController, CustomerServiceController).
     */
     [Produces("application/json")]
     [Route("api/[controller]")]
@@ -16,8 +15,7 @@ namespace HonestPlatesMVC.Controllers.WebAPI
     public class RestaurantsController : Controller
     {
         // GET api/Restaurants/36: one restaurant's details.
-        // Returns an empty Restaurant (RestaurantID 0) when there's no such restaurant, like the Teams example.
-        // Came from Prof. Pascucci's CIS3342 site: TeamsController Get(int id).
+        // Returns an empty Restaurant (RestaurantID 0) when there's no such restaurant, so the caller can check for 0.
 
         [HttpGet("{id}")]
         public RestaurantDB GetRestaurant(int id)
@@ -66,14 +64,14 @@ namespace HonestPlatesMVC.Controllers.WebAPI
         [HttpPost]
         public RestaurantDB AddRestaurant([FromBody] RestaurantDB restaurant)
         {
-            return saveNewRestaurant(restaurant);
+            return SaveNewRestaurant(restaurant);
         }
 
         // POST api/Restaurants/Form (form data): the same as above, for callers that send form fields.
         [HttpPost("Form")]
         public RestaurantDB AddRestaurantForm([FromForm] RestaurantDB restaurant)
         {
-            return saveNewRestaurant(restaurant);
+            return SaveNewRestaurant(restaurant);
         }
 
         // ---------- PUT Methods -------------
@@ -125,7 +123,7 @@ namespace HonestPlatesMVC.Controllers.WebAPI
         }
 
         // ------- Methods ---------
-        private RestaurantDB saveNewRestaurant(RestaurantDB restaurant)
+        private RestaurantDB SaveNewRestaurant(RestaurantDB restaurant)
         {
             if (restaurant == null)
             {

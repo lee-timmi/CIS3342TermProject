@@ -10,10 +10,10 @@ namespace HonestPlatesMVC.Models.Forms
     {
         [Required(ErrorMessage = "Choose a new password.")]
         [StringLength(100, MinimumLength = 8, ErrorMessage = "Passwords are at least 8-characters.")]
-        public string? NewPassword { get; set; }
+        public string NewPassword { get; set; }
 
         [Required(ErrorMessage = "Type your password again.")]
         [Compare("NewPassword", ErrorMessage = "The passwords don't match.")]
-        public string? ConfirmPassword { get; set; }
+        public string ConfirmPassword { get; set; }
     }
 }

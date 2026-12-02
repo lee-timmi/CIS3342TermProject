@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Data;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using HonestPlatesMVC.Models.Databases;
 using HonestPlatesMVC.Models.Forms;
 using HonestPlatesMVC.Models.Tools;
@@ -9,9 +8,10 @@ namespace HonestPlatesMVC.Controllers
 {
     public class AccountController : Controller
     {
+        // GET /Account: there's no page here, so go to the dashboard (which sends logged-out visitors to Log In).
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Dashboard");
         }
 
         // GET /Account/Register: shows the empty form
@@ -359,7 +359,7 @@ namespace HonestPlatesMVC.Controllers
             }
 
             // The remembered username is saved encrypted, so decrypt it.
-            string? savedCookie = Request.Cookies["HP_Username"];
+            string savedCookie = Request.Cookies["HP_Username"];
 
             if (savedCookie != null)
             {

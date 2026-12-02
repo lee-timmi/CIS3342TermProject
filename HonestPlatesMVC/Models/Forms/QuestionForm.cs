@@ -8,10 +8,10 @@ namespace HonestPlatesMVC.Models.Forms
     // Page 2: Answer randomly selected security question
     public class QuestionForm
     {
-        public string? QuestionText { get; set; } // shown on the page; not used for checking
+        public string QuestionText { get; set; } // shown on the page; not used for checking
 
         [Required(ErrorMessage = "Enter your answer.")]
         [StringLength(100)]
-        public string? Answer { get; set; }
+        public string Answer { get; set; }
     }
 }

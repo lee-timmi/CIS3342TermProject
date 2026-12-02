@@ -1,9 +1,6 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 using System.Data;
-using Microsoft.Data.SqlClient;
-using System.Security.Cryptography.X509Certificates;
 using HonestPlatesMVC.Models.Databases;
 using HonestPlatesMVC.Models.Objects;
 using HonestPlatesMVC.Models.APICalls;
@@ -153,10 +150,13 @@ public class HomeController : Controller
         }
     }
 
+    // The page shown when something unexpected goes wrong (set up in Program.cs). Never cached.
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        ErrorViewModel model = new ErrorViewModel();
+        model.RequestId = HttpContext.TraceIdentifier;
+        return View(model);
     }
 
     // Saves the current search to the user's history (serialization), then goes back to the same results.

@@ -9,10 +9,10 @@ namespace HonestPlatesMVC.Models.Forms
     public class ForgotForm
     {
         [Required(ErrorMessage = "Choose whether you forgot username or password.")]
-        public string? Mode { get; set; } // username or password
+        public string Mode { get; set; } // username or password
 
         [Required(ErrorMessage = "Enter your email or username.")]
         [StringLength(100)]
-        public string? Lookup { get; set; } // email (forgot username), or username (forgot password)
+        public string Lookup { get; set; } // email (forgot username), or username (forgot password)
     }
 }

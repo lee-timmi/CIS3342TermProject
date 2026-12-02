@@ -1,6 +1,5 @@
 ﻿using System.Net.Http.Headers;
 using System.Text.Json;
-using Microsoft.IdentityModel.Tokens;
 using HonestPlatesMVC.Models.Databases;
 using HonestPlatesMVC.Models.Objects;
 
@@ -10,12 +9,12 @@ namespace HonestPlatesMVC.Models.APICalls
     // Every method throws when the API doesn't answer OK, so the controllers' try/catch shows a friendly message.
     public class RestaurantsAPICalls
     {
-        // Our APIs are in this same project (Controllers/API), so this is the website's own address + api/Restaurants/.
+        // Our APIs are in this same project (Controllers/WebAPI), so this is the website's own address + api/Restaurants/.
         // Local (F5 on HonestPlatesMVC, "http" or "https" profile; both listen on port 5218):
-        private string baseUrl = "http://localhost:5218/api/Restaurants/";
+        //private string baseUrl = "http://localhost:5218/api/Restaurants/";
 
         // Published on cis-iis2 (folder TermProject):
-        //private string baseUrl = "https://cis-iis2.temple.edu/Fall2026/CIS3342_tut54751/TermProject/api/Restaurants/";
+        private string baseUrl = "https://cis-iis2.temple.edu/Fall2026/CIS3342_tut54751/TermProject/api/Restaurants/";
 
         // The API sends "restaurantID"; this lets it fill RestaurantID (capital letters don't matter).
         private JsonSerializerOptions jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
@@ -34,8 +33,7 @@ namespace HonestPlatesMVC.Models.APICalls
             return JsonSerializer.Deserialize<RestaurantDB>(content, jsonOptions);
         }
 
-        // GET api/Restaurants/{id}: one restaurant, or RestaurantID 0 if not found.
-        // Came from Prof. Pascucci's CIS3342 site: TeamWebAPI_Example btnFindTeam_Click.
+        // GET api/Restaurants/Search: every restaurant that matches (blank = any cuisine, city or state).
         public List<RestaurantDB> Search (string cuisines, string city, string state)
         {
             string url = baseUrl + "Search?cuisines=" + Uri.EscapeDataString(cuisines) +
@@ -54,7 +52,6 @@ namespace HonestPlatesMVC.Models.APICalls
         }
 
         // POST api/Restaurants (JSON body): adds a restaurant and returns it with its new ID (0 = not added).
-        // Came from Prof. Pascucci's CIS3342 site: TeamWebAPI_Example2 btnStoreTeam_Click.
         public RestaurantDB AddRestaurant(RestaurantDB restaurant)
         {
             string json = JsonSerializer.Serialize(restaurant);

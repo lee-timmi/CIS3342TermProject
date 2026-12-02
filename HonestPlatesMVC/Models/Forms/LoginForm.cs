@@ -8,11 +8,11 @@ namespace HonestPlatesMVC.Models.Forms
     {
         [Required(ErrorMessage = "Enter your username.")]
         [StringLength(50)]
-        public string? Username { get; set; }
+        public string Username { get; set; }
 
         [Required(ErrorMessage = "Enter your password.")]
         [StringLength(100)]
-        public string? Password { get; set; }
+        public string Password { get; set; }
 
         // "Remember Me": keeps the username in an encrypted cookie for next time
         public bool RememberMe { get; set; }

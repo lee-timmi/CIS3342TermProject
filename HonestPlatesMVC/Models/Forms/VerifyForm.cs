@@ -7,10 +7,10 @@ namespace HonestPlatesMVC.Models.Forms
     public class VerifyForm
     {
         [Required(ErrorMessage = "Enter your username.")]
-        public string? Username { get; set; }
+        public string Username { get; set; }
 
         [Required(ErrorMessage = "Enter the 6-digit code from your email.")]
         [StringLength(6, MinimumLength = 6, ErrorMessage = "The code is 6 digits.")]
-        public string? Code { get; set; }
+        public string Code { get; set; }
     }
 }

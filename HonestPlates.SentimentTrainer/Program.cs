@@ -75,9 +75,9 @@ namespace HonestPlates.SentimentTrainer
             Console.WriteLine();
             Console.WriteLine("Model quality metrics evaluation");
             Console.WriteLine("--------------------------------");
-            Console.WriteLine($"Accuracy: {metrics.Accuracy:P2}");
-            Console.WriteLine($"Auc: {metrics.AreaUnderRocCurve:P2}");
-            Console.WriteLine($"F1Score: {metrics.F1Score:P2}");
+            Console.WriteLine("Accuracy: " + metrics.Accuracy.ToString("P2"));
+            Console.WriteLine("Auc: " + metrics.AreaUnderRocCurve.ToString("P2"));
+            Console.WriteLine("F1Score: " + metrics.F1Score.ToString("P2"));
             Console.WriteLine("=============== End of model evaluation ===============");
 
             // Save the model to a file

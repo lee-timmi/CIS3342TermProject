@@ -1,4 +1,3 @@
-using System.Transactions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +23,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-// Came from Murarch's ASP.NET Core MVC, Chapter 9 Page 325 on configuring session state.
+// Came from Murach's ASP.NET Core MVC, Chapter 9 Page 325 on configuring session state.
 app.UseSession();
 
 app.UseAuthorization();

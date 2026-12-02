@@ -2,8 +2,8 @@
    Came from Murach's ASP.NET Core MVC, Chapter 9 Page 327 on using session state in views. *@
 @{
     int? userID = Context.Session.GetInt32("UserID");
-    string? firstName = Context.Session.GetString("FirstName");
-    string? userType = Context.Session.GetString("UserType");
+    string firstName = Context.Session.GetString("FirstName");
+    string userType = Context.Session.GetString("UserType");
 }
 
 <!DOCTYPE html>

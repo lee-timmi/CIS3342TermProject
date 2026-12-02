@@ -77,8 +77,8 @@ namespace HonestPlatesMVC.Models.Databases
                 + DetailsHtml()
                 + "<p>Log in to Honest Plates and open <b>Reservations</b> on your dashboard to confirm or change it.</p>";
 
-            Email objEmail = new Email();
-            objEmail.SendMail(repEmail, SiteEmail, "New reservation: " + ContactName + ", party of " + PartySize, body);
+            Email mail = new Email();
+            mail.Send(repEmail, SiteEmail, "New reservation: " + ContactName + ", party of " + PartySize, body);
         }
 
         // ---- Managing reservations (the rep's Reservations page) ----
@@ -197,8 +197,8 @@ namespace HonestPlatesMVC.Models.Databases
                 + "<p>If you have questions, please call the restaurant.</p>"
                 + "<p>Thanks for using Honest Plates!</p>";
 
-            Email objEmail = new Email();
-            objEmail.SendMail(ContactEmail, SiteEmail, "Your reservation at " + RestaurantName + " was " + whatHappened, body);
+            Email mail = new Email();
+            mail.Send(ContactEmail, SiteEmail, "Your reservation at " + RestaurantName + " was " + whatHappened, body);
         }
 
         // The reservation details as an HTML list

@@ -154,7 +154,6 @@ namespace HonestPlatesMVC.Controllers
                 else
                 {
                     // The API sends the restaurant back with its new RestaurantID (0 = not added).
-                    // Came from Prof. Pascucci's CIS3342 site: TeamWebAPI_Example2 (POST an object as JSON).
                     RestaurantDB added = api.AddRestaurant(restaurant);
                     restaurant.RestaurantID = added.RestaurantID;
                     saved = added.RestaurantID > 0;

@@ -9,12 +9,12 @@ namespace HonestPlatesMVC.Models.APICalls
     // Copied from RestaurantsAPICalls.cs.
     public class ReviewsAPICalls
     {
-        // Our APIs are in this same project (Controllers/API), so this is the website's own address + api/Reviews/.
+        // Our APIs are in this same project (Controllers/WebAPI), so this is the website's own address + api/Reviews/.
         // Local (F5 on HonestPlatesMVC, "http" or "https" profile; both listen on port 5218):
-        private string baseUrl = "http://localhost:5218/api/Reviews/";
+        //private string baseUrl = "http://localhost:5218/api/Reviews/";
 
         // Published on cis-iis2 (folder TermProject):
-        //private string baseUrl = "https://cis-iis2.temple.edu/Fall2026/CIS3342_tut54751/TermProject/api/Reviews/";
+        private string baseUrl = "https://cis-iis2.temple.edu/Fall2026/CIS3342_tut54751/TermProject/api/Reviews/";
 
         // The API sends "reviewID"; this lets it fill ReviewID (capital letters don't matter).
         private JsonSerializerOptions jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
@@ -48,7 +48,6 @@ namespace HonestPlatesMVC.Models.APICalls
         }
 
         // POST api/Reviews (JSON body): adds a review, photo included. Returns the new ReviewID (0 = not added).
-        // Came from Prof. Pascucci's CIS3342 site: TeamWebAPI_Example2 btnStoreTeam_Click.
         public int AddReview(ReviewDB review)
         {
             string json = JsonSerializer.Serialize(review);

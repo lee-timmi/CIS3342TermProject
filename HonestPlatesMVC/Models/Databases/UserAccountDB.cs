@@ -1,8 +1,6 @@
 ﻿using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Net;
-using System.Formats.Asn1;
-using System.Transactions;
 using HonestPlatesMVC.Models.Tools;
 
 namespace HonestPlatesMVC.Models.Databases
@@ -98,7 +96,6 @@ namespace HonestPlatesMVC.Models.Databases
         }
 
         // Emails the code and the verify link. Throws an exception if the email can't be sent.
-        // Came from Project 2 (Prof. Pascucci's Email class); not in the textbooks.
         public void SendVerificationEmail(string verifyLink)
         {
             string body = "<p>Hi " + WebUtility.HtmlEncode(FirstName) + ",</p>"
@@ -106,8 +103,8 @@ namespace HonestPlatesMVC.Models.Databases
                 + "<p><a href=\"" + verifyLink + "\">Click here to verify your account</a>, "
                 + "or enter the code on the Verify page.</p>";
 
-            HonestPlatesMVC.Models.Tools.Email objEmail = new HonestPlatesMVC.Models.Tools.Email();
-            objEmail.SendMail(Email, "tut54751@temple.edu", "Verify your Honest Plates account", body);
+            HonestPlatesMVC.Models.Tools.Email mail = new HonestPlatesMVC.Models.Tools.Email();
+            mail.Send(Email, "tut54751@temple.edu", "Verify your Honest Plates account", body);
         }
 
         // Marks the account verified. Returns false when the username/code don't match
