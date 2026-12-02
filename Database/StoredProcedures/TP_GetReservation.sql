@@ -1,6 +1,5 @@
 -- One reservation, only if it is on this rep's restaurant (no rows otherwise).
 -- Used to load the customer's details before confirming, changing or cancelling, so the email has them.
--- Came from Project 2: GetReservationForRep.
 CREATE PROCEDURE TP_GetReservation
     @ReservationID INT,
     @RepresentativeUserID INT

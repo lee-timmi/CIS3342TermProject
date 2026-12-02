@@ -1,3 +1,4 @@
+-- One restaurant's menu, kept in its sections in the order they were added.
 CREATE PROCEDURE TP_GetMenuItems
     @RestaurantID INT
 AS

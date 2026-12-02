@@ -1,5 +1,4 @@
 -- Every reservation for the rep's restaurant: upcoming ones first (soonest first), then past ones (most recent first).
--- Came from Project 2: GetReservationsForRep.
 CREATE PROCEDURE TP_GetReservations
     @RepresentativeUserID INT
 AS

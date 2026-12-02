@@ -1,3 +1,4 @@
+-- Counts the accounts that use a username (1 = taken, 0 = free).
 CREATE PROCEDURE TP_CheckUsernameExists
     @Username VARCHAR(50)
 AS

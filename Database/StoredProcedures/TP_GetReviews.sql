@@ -1,3 +1,4 @@
+-- Every review for one restaurant, newest first, with ratings, votes, the rep's response and the sentiment label.
 CREATE PROCEDURE TP_GetReviews
     @RestaurantID INT
 AS

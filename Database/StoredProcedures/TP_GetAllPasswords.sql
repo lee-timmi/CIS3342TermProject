@@ -1,3 +1,4 @@
+-- Every password, for the one-time job that encrypted the passwords carried over as plain text.
 create procedure TP_GetAllPasswords
 as
 begin

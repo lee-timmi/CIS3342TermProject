@@ -1,4 +1,4 @@
--- The COUNT subqueries are standard SQL, not in the textbooks.
+-- The rep's restaurant for the dashboard, with its review count, reviews needing a response, and pending reservations.
 CREATE PROCEDURE TP_GetRepRestaurant
     @RepresentativeUserID INT
 AS

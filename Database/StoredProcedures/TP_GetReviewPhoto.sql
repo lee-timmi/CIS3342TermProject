@@ -1,3 +1,4 @@
+-- One review's photo (no rows if the review has no photo).
 CREATE PROCEDURE TP_GetReviewPhoto
     @ReviewID INT
 AS

@@ -1,5 +1,4 @@
 -- Saves one restaurant photo. A new Logo or Profile photo replaces the old one; Gallery photos add up.
--- Came from Project 2: AddRestaurantImage.
 CREATE PROCEDURE TP_AddRestaurantPhoto
     @RestaurantID INT,
     @ImageData VARBINARY(MAX),

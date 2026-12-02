@@ -1,3 +1,4 @@
+-- Review counts and average ratings for the restaurants in a comma-separated list of IDs (the search result cards).
 CREATE PROCEDURE TP_GetSearchRatings
     @RestaurantIDs VARCHAR(MAX)
 AS

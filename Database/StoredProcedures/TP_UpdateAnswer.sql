@@ -1,3 +1,4 @@
+-- Saves one security answer (encrypted).
 create procedure TP_UpdateAnswer
 	@QuestionID int,
 	@Answer varchar(256)

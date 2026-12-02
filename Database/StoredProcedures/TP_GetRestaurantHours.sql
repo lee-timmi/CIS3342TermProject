@@ -1,3 +1,4 @@
+-- One restaurant's hours for each day of the week (0 = Sunday ... 6 = Saturday).
 CREATE PROCEDURE TP_GetRestaurantHours
     @RestaurantID INT
 AS

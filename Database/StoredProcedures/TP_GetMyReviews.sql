@@ -1,3 +1,4 @@
+-- Every review one user wrote, newest first, with the restaurant's name.
 CREATE PROCEDURE TP_GetMyReviews
     @UserID INT
 AS

@@ -1,3 +1,4 @@
+-- Every cuisine once, A to Z (the cuisine checkboxes on the home page search).
 CREATE PROCEDURE TP_GetCuisines
 AS
 BEGIN

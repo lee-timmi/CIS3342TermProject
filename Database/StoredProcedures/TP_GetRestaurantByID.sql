@@ -1,3 +1,4 @@
+-- One restaurant's details.
 CREATE PROCEDURE TP_GetRestaurantByID
     @RestaurantID INT
 AS

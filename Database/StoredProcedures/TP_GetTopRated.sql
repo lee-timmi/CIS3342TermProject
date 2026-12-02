@@ -1,3 +1,4 @@
+-- The best-rated restaurants in a city (highest average overall rating first), with each one's logo.
 CREATE PROCEDURE TP_GetTopRated
     @City  VARCHAR(100),
     @State VARCHAR(50),
@@ -8,7 +9,7 @@ BEGIN
            r.RestaurantID, r.RestaurantName, r.RestaurantCuisine, r.RestaurantDescription,
            r.RestaurantAddress, r.RestaurantCity, r.RestaurantState, r.RestaurantZipCode,
            (SELECT TOP 1 p.ImageID FROM TP_RestaurantPhotos p
-            WHERE p.RestaurantID = r.RestaurantID AND p.ImageCategory = 'Logo') AS LogoImageID,  -- NEW
+            WHERE p.RestaurantID = r.RestaurantID AND p.ImageCategory = 'Logo') AS LogoImageID,
            COUNT(v.ReviewID) AS ReviewCount,
            AVG(CAST(v.FoodRating AS FLOAT))       AS AvgFood,
            AVG(CAST(v.ServiceRating AS FLOAT))    AS AvgService,

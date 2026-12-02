@@ -1,3 +1,4 @@
+-- Adds one menu item, only if this rep owns the restaurant. Returns the new MenuItemID, or 0 if it wasn't added.
 CREATE PROCEDURE TP_AddMenuItem
     @RestaurantID INT,
     @RepresentativeUserID INT,

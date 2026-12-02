@@ -1,7 +1,6 @@
 -- Saves a new review and returns the new ReviewID (SELECT, so ExecuteScalarFunction can read it).
 -- ReviewerName is filled in as "First L." from TP_UserTable.
 -- Returns 0 if nothing was saved: the user doesn't exist, or a rep is reviewing their own restaurant.
--- Came from Project 2: AddReview.
 CREATE PROCEDURE TP_AddReview
     @RestaurantID INT,
     @UserID INT,

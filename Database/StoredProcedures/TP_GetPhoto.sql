@@ -1,3 +1,4 @@
+-- One restaurant photo's image data and type (to show it on a page).
 CREATE PROCEDURE TP_GetPhoto
     @ImageID INT
 AS

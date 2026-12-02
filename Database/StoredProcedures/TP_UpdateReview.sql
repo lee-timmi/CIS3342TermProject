@@ -1,3 +1,4 @@
+-- Saves changes to a review, only if this user wrote it. Can remove its photo; clears the sentiment label so it is labeled again.
 CREATE PROCEDURE TP_UpdateReview
     @ReviewID INT,
     @UserID INT,

@@ -1,5 +1,4 @@
 -- Saves a user's draft for one restaurant: updates their row if they have one, otherwise adds it.
--- Same idea as TP_SaveUserHistory.
 CREATE PROCEDURE TP_SaveReviewDraft
     @UserID INT,
     @RestaurantID INT,

@@ -1,3 +1,4 @@
+-- Adds a new account and its 3 security questions together (all or nothing). Returns the new UserID, or 0 if it failed.
 CREATE PROCEDURE TP_AddUser
     @Username  VARCHAR(50),
     @Password  VARCHAR(256),

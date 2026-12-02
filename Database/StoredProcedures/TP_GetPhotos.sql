@@ -1,3 +1,4 @@
+-- One restaurant's photos: logo first, then profile, then the gallery.
 CREATE PROCEDURE TP_GetPhotos
     @RestaurantID INT
 AS

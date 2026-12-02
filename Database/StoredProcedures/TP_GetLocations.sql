@@ -1,3 +1,4 @@
+-- Every state and city with restaurants, and how many are in each (the State and City dropdowns).
 CREATE PROCEDURE TP_GetLocations
 AS
 BEGIN

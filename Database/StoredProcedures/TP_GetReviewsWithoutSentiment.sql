@@ -1,4 +1,4 @@
--- Every review that has no sentiment label yet (Project 2 reviews, or any that were saved without one).
+-- Every review that has no sentiment label yet (older reviews, or any that were saved without one).
 CREATE PROCEDURE TP_GetReviewsWithoutSentiment
 AS
 BEGIN

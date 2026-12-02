@@ -1,7 +1,6 @@
 -- Saves a rep's public response to one review, with today's date.
 -- Only changes the review if it is on a restaurant this rep owns (0 rows affected otherwise).
 -- A blank response clears the response.
--- Came from Project 2: SaveReviewResponse.
 CREATE PROCEDURE TP_SaveResponse
     @ReviewID INT,
     @RepresentativeUserID INT,

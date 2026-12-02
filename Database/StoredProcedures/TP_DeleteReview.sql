@@ -1,3 +1,4 @@
+-- Deletes a review, only if this user wrote it.
 CREATE PROCEDURE TP_DeleteReview
     @ReviewID INT,
     @UserID INT

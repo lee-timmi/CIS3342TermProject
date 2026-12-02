@@ -1,3 +1,4 @@
+-- Marks the account verified if the code matches (two-step verification). Clears the code so it can't be used again.
 CREATE PROCEDURE TP_VerifyAccount
     @Username VARCHAR(50),
     @Code     VARCHAR(10)

@@ -1,3 +1,4 @@
+-- Deletes one menu item, only if it is on this rep's restaurant.
 CREATE PROCEDURE TP_DeleteMenuItem
     @MenuItemID INT,
     @RepresentativeUserID INT

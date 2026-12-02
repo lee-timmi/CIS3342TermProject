@@ -1,3 +1,4 @@
+-- Saves a user's new password (encrypted).
 create procedure TP_UpdatePassword
 	@UserID int,
 	@Password Varchar(256)
