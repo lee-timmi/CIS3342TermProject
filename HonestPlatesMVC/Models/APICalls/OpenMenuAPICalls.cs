@@ -1,11 +1,11 @@
 ﻿using HonestPlatesMVC.Models.Databases;
 using System.Text.Json;
 
-namespace HonestPlatesMVC.Models.WebAPI
+namespace HonestPlatesMVC.Models.APICalls
 {
     // Calls the OpenMenu API (our third-party API) from server-side code. Reference mode only:
     // results are shown on the page and never saved (OpenMenu API terms 3.2.1).
-    public class OpenMenuAPI
+    public class OpenMenuAPICalls
     {
         // true = OpenMenu's free "sample" restaurant: no key, and no calls used from our ~100 per month.
         // Set to false only for the final real check and the demo.

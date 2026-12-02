@@ -2,12 +2,13 @@
 using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 using HonestPlatesMVC.Models.Databases;
+using HonestPlatesMVC.Models.Objects;
 
-namespace HonestPlatesMVC.Models.WebAPI
+namespace HonestPlatesMVC.Models.APICalls
 {
     // Calls our Restaurants Web API from server-side code (no JavaScript), as the spec requires.
     // Every method throws when the API doesn't answer OK, so the controllers' try/catch shows a friendly message.
-    public class RestaurantsAPI
+    public class RestaurantsAPICalls
     {
         // Our APIs are in this same project (Controllers/API), so this is the website's own address + api/Restaurants/.
         // Local (F5 on HonestPlatesMVC, "http" or "https" profile; both listen on port 5218):

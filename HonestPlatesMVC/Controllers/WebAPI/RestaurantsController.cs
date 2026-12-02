@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Data;
 using HonestPlatesMVC.Models.Databases;
-using HonestPlatesMVC.Models.WebAPI;
+using HonestPlatesMVC.Models.Objects;
 
-namespace HonestPlatesMVC.Controllers.API
+namespace HonestPlatesMVC.Controllers.WebAPI
 {
     /*
      * The Restaurants Web API: one job, restaurant data (Tri's Reviews API does reviews).

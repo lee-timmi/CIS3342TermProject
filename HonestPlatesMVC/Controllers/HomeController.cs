@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 using System.Security.Cryptography.X509Certificates;
 using HonestPlatesMVC.Models.Databases;
 using HonestPlatesMVC.Models.Objects;
-using HonestPlatesMVC.Models.WebAPI;
+using HonestPlatesMVC.Models.APICalls;
 
 namespace HonestPlatesMVC.Controllers;
 
@@ -78,7 +78,7 @@ public class HomeController : Controller
         try
         {
             // The search runs through our Restaurants Web API (GET api/Restaurants/Search).
-            RestaurantsAPI api = new RestaurantsAPI();
+            RestaurantsAPICalls api = new RestaurantsAPICalls();
             List<RestaurantDB> results = api.Search(string.Join(",", cuisines), searchCity, searchState);
 
             if (results.Count == 0)

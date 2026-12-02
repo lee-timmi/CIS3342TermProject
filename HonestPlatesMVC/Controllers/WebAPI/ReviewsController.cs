@@ -2,7 +2,7 @@
 using System.Data;
 using HonestPlatesMVC.Models.Databases;
 
-namespace HonestPlatesMVC.Controllers.API
+namespace HonestPlatesMVC.Controllers.WebAPI
 {
     /*
      * The Reviews Web API: one job, review data (Thimmy's Restaurants API does restaurants).

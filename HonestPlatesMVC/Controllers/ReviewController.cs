@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using HonestPlatesMVC.Models.Databases;
 using HonestPlatesMVC.Models.Forms;
-using HonestPlatesMVC.Models.WebAPI;
+using HonestPlatesMVC.Models.APICalls;
 
 namespace HonestPlatesMVC.Controllers
 {
@@ -79,7 +79,7 @@ namespace HonestPlatesMVC.Controllers
             try
             {
                 // The restaurant comes from our Restaurants Web API (GET api/Restaurants/{id}); 0 = not found
-                RestaurantsAPI api = new RestaurantsAPI();
+                RestaurantsAPICalls api = new RestaurantsAPICalls();
                 RestaurantDB restaurant = api.GetRestaurant(id);
                 if (restaurant.RestaurantID == 0)
                 {
@@ -235,7 +235,7 @@ namespace HonestPlatesMVC.Controllers
                 }
 
                 // POST api/Reviews: returns the new ReviewID, or 0 if it wasn't saved
-                ReviewsAPI api = new ReviewsAPI();
+                ReviewsAPICalls api = new ReviewsAPICalls();
                 int newID = api.AddReview(review);
                 if (newID == 0)
                 {

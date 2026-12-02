@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace HonestPlatesMVC.Models.WebAPI
+namespace HonestPlatesMVC.Models.APICalls
 {
     // C# classes shaped like the OpenMenu API's JSON, so System.Text.Json can turn its replies into objects.
     // [JsonPropertyName] maps OpenMenu's snake_case names (restaurant_name) to our C# names (RestaurantName).

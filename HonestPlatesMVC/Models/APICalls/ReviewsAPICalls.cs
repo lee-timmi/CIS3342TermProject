@@ -2,12 +2,12 @@
 using System.Text.Json;
 using HonestPlatesMVC.Models.Databases;
 
-namespace HonestPlatesMVC.Models.WebAPI
+namespace HonestPlatesMVC.Models.APICalls
 {
     // Calls our Reviews Web API from server-side code (no JavaScript), as the spec requires.
     // Every method throws when the API doesn't answer OK, so the controllers' try/catch shows a friendly message.
-    // Copied from RestaurantsAPI.cs.
-    public class ReviewsAPI
+    // Copied from RestaurantsAPICalls.cs.
+    public class ReviewsAPICalls
     {
         // Our APIs are in this same project (Controllers/API), so this is the website's own address + api/Reviews/.
         // Local (F5 on HonestPlatesMVC, "http" or "https" profile; both listen on port 5218):

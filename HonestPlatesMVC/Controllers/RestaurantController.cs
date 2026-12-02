@@ -5,7 +5,7 @@ using HonestPlatesMVC.Models.Databases;
 using HonestPlatesMVC.Models.Forms;
 using HonestPlatesMVC.Models.Objects;
 using HonestPlatesMVC.Models.Tools;
-using HonestPlatesMVC.Models.WebAPI;
+using HonestPlatesMVC.Models.APICalls;
 
 namespace HonestPlatesMVC.Controllers
 {
@@ -144,7 +144,7 @@ namespace HonestPlatesMVC.Controllers
                 DataTable mine = restaurant.GetRestaurantByRep(userID);
 
                 // Saving goes through our Restaurants Web API: PUT (form data) to edit, POST (JSON) to add.
-                RestaurantsAPI api = new RestaurantsAPI();
+                RestaurantsAPICalls api = new RestaurantsAPICalls();
                 bool saved;
                 if (mine.Rows.Count > 0)
                 {
@@ -323,7 +323,7 @@ namespace HonestPlatesMVC.Controllers
                     int restaurantID = Convert.ToInt32(mine.Rows[0]["RestaurantID"]);
 
                     // DELETE api/Restaurants/{id}/Photos/{imageID}: false if it isn't this rep's photo
-                    RestaurantsAPI api = new RestaurantsAPI();
+                    RestaurantsAPICalls api = new RestaurantsAPICalls();
                     if (api.DeletePhoto(restaurantID, imageID, userID))
                     {
                         TempData["PhotoMessage"] = "The photo was deleted.";
@@ -569,7 +569,7 @@ namespace HonestPlatesMVC.Controllers
                 ViewBag.RestaurantName = mine.Rows[0]["RestaurantName"].ToString();
 
                 // The reviews come from our Reviews Web API (GET api/Reviews/Restaurant/{id}), already newest first
-                ReviewsAPI api = new ReviewsAPI();
+                ReviewsAPICalls api = new ReviewsAPICalls();
                 reviews = api.GetReviewsForRestaurant(restaurantID);
 
                 int needsResponse = 0;
@@ -615,7 +615,7 @@ namespace HonestPlatesMVC.Controllers
                 try
                 {
                     // PUT api/Reviews/{id}/Response: false if the review isn't on this rep's restaurant
-                    ReviewsAPI api = new ReviewsAPI();
+                    ReviewsAPICalls api = new ReviewsAPICalls();
                     if (!api.SaveResponse(reviewID, userID, responseText))
                     {
                         TempData["Message"] = "We couldn't find that review on your restaurant.";
@@ -653,7 +653,7 @@ namespace HonestPlatesMVC.Controllers
             try
             {
                 // The restaurant's details come from our Restaurants Web API (GET api/Restaurants/{id}).
-                RestaurantsAPI api = new RestaurantsAPI();
+                RestaurantsAPICalls api = new RestaurantsAPICalls();
                 restaurant = api.GetRestaurant(id);
 
                 if (restaurant.RestaurantID == 0)
@@ -814,11 +814,11 @@ namespace HonestPlatesMVC.Controllers
             {
                 ViewBag.Zip = zip;
             }
-            ViewBag.Sandbox = OpenMenuAPI.UseSandbox;
+            ViewBag.Sandbox = OpenMenuAPICalls.UseSandbox;
             ViewBag.OpenMenuID = openMenuID;
 
             // OpenMenu lookup, only when the rep asked for it. Its own try/catch, so the rest of the page still loads.
-            OpenMenuAPI openMenu = new OpenMenuAPI();
+            OpenMenuAPICalls openMenu = new OpenMenuAPICalls();
             try
             {
                 if (search != null)

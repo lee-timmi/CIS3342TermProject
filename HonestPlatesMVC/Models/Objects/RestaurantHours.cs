@@ -1,4 +1,4 @@
-﻿namespace HonestPlatesMVC.Models.WebAPI
+﻿namespace HonestPlatesMVC.Models.Objects
 {
     public class RestaurantHours
     {
