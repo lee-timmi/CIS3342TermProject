@@ -2,7 +2,7 @@
 
 namespace HonestPlatesMVC.Models.MachineLearning
 {
-    // Part of Thimmy's learning opportunity (Machine Learning, see Sentiment.cs).
+    // Thimmy's learning opportunity (Machine Learning, see Sentiment.cs).
     // One line of training data, or one review the model will label
     // Came from Microsoft Learn: "Tutorial: Analyze sentiment of website comments with binary classification in ML.NET" (SentimentData class).
     // https://learn.microsoft.com/en-us/dotnet/machine-learning/tutorials/sentiment-analysis

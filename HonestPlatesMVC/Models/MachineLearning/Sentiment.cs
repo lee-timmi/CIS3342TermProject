@@ -16,10 +16,18 @@ namespace HonestPlatesMVC.Models.MachineLearning
         private static MLContext MLContext = new MLContext();
         private static ITransformer model;
 
-        // Return Positive, Negative, or Blank if empty text or model cant be used
+        // Return Positive, Negative, or Blank if empty text, text with no letters, or model cant be used
         public static string Predict (string text)
         {
             if (string.IsNullOrWhiteSpace(text))
+            {
+                return "";
+            }
+
+            // The model learned from words. Text with no letters at all (only symbols, numbers or emojis,
+            // like "!!!!!!!!!!" or ":) :) :)") gives it nothing to read, so it would only guess.
+            // Those get no label: no badge, and not counted in "% positive" (TP_SaveSentiment saves blank as NULL).
+            if (!HasLetter(text))
             {
                 return "";
             }
@@ -51,6 +59,19 @@ namespace HonestPlatesMVC.Models.MachineLearning
             {
                 return "";
             }
+        }
+
+        // True if the text has at least one letter (a-z, A-Z, or a letter from another language)
+        private static bool HasLetter(string text)
+        {
+            foreach (char c in text)
+            {
+                if (char.IsLetter(c))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }
