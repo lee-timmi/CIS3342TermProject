@@ -28,7 +28,9 @@
                 </div>
             </a>
             <div class="nav-links d-flex align-items-center gap-3">
-                <a href="../index.html" class="btn-hp btn-hp-outline btn-hp-back">&larr; All Projects</a>
+                @* The course homepage is one folder above the TermProject folder. Url.Content("~/") is the TermProject
+                   folder on every page, so this link works from any page (a plain "../index.html" broke on deeper pages). *@
+                <a href="@Url.Content("~/")../index.html" class="btn-hp btn-hp-outline btn-hp-back">&larr; All Projects</a>
                 <a asp-controller="Home" asp-action="Index" class="nav-link-hp">Home</a>
                 <a asp-controller="Home" asp-action="Index" asp-fragment="search" class="nav-link-hp">Search</a>
 

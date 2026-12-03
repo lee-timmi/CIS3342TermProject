@@ -142,7 +142,14 @@ public class HomeController : Controller
         try
         {
             int userID = Convert.ToInt32(HttpContext.Session.GetInt32("UserID"));
-            ViewBag.History = UserHistoryDB.Load(userID);
+            UserHistoryDB history = UserHistoryDB.Load(userID);
+
+            // Restaurants deleted since the visit are taken out of "Recently viewed" and the list is saved again
+            if (history.RemoveDeletedRestaurants())
+            {
+                history.Save(userID);
+            }
+            ViewBag.History = history;
         }
         catch (Exception)
         {

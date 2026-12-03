@@ -145,6 +145,23 @@ namespace HonestPlatesMVC.Models.Databases
             }
         }
 
+        // Takes out any recently viewed restaurant that no longer exists (it was deleted after the visit),
+        // so the list never links to a missing restaurant. Returns true if anything was taken out.
+        public bool RemoveDeletedRestaurants()
+        {
+            bool removed = false;
+            for (int i = RecentlyViewed.Count - 1; i >= 0; i--)
+            {
+                RestaurantDB restaurant = new RestaurantDB();
+                if (!restaurant.LoadByID(RecentlyViewed[i].RestaurantID))
+                {
+                    RecentlyViewed.RemoveAt(i);
+                    removed = true;
+                }
+            }
+            return removed;
+        }
+
         // Records one profile visit for a logged-in user: load the history, add the visit, save it back.
         public static void RecordView(int userID, int restaurantID, string name)
         {
